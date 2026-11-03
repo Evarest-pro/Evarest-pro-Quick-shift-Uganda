@@ -1,0 +1,50 @@
+export const SKILLS = [
+  "Customer service", "Cash handling", "Stock taking", "Cleaning", "Cooking",
+  "Delivery", "Driving", "Sales", "Inventory", "Barista", "Security", "Farming",
+] as const;
+
+export const LOCATIONS = ["Mbarara Central", "Kakoba", "Nyamitanga", "Ruti"];
+
+export type Worker = { id: string; name: string; location: string; skills: string[] };
+export type Job = { id: string; title: string; location: string; skills: string[]; description: string; createdAt: number };
+export type BizApp = { id: string; jobId: string; jobTitle: string; workerId: string; workerName: string; at: number };
+export type WorkerApp = { id: string; jobId: string; jobTitle: string; location: string; status: "Pending" | "Shortlisted"; at: number };
+
+export const SEED_WORKERS: Worker[] = [
+  { id: "w1", name: "Amina N.", location: "Mbarara Central", skills: ["Customer service", "Cash handling", "Sales"] },
+  { id: "w2", name: "Brian K.", location: "Kakoba", skills: ["Delivery", "Driving", "Stock taking"] },
+  { id: "w3", name: "Grace T.", location: "Mbarara Central", skills: ["Cooking", "Customer service", "Cleaning"] },
+  { id: "w4", name: "Peter M.", location: "Ruti", skills: ["Security", "Delivery", "Farming"] },
+  { id: "w5", name: "Sarah A.", location: "Nyamitanga", skills: ["Inventory", "Stock taking", "Cash handling"] },
+  { id: "w6", name: "Joshua B.", location: "Kakoba", skills: ["Barista", "Customer service", "Sales"] },
+  { id: "w7", name: "Diana K.", location: "Mbarara Central", skills: ["Cleaning", "Cooking", "Customer service"] },
+  { id: "w8", name: "Eric S.", location: "Ruti", skills: ["Driving", "Delivery", "Inventory"] },
+];
+
+export const SEED_JOBS: Job[] = [
+  { id: "j1", title: "Weekend cashier – supermarket", location: "Mbarara Central", skills: ["Cash handling", "Customer service"], description: "Sat–Sun, 8am–4pm.", createdAt: 1 },
+  { id: "j2", title: "Boda delivery rider", location: "Kakoba", skills: ["Delivery", "Driving"], description: "Lunch-hour food deliveries.", createdAt: 2 },
+  { id: "j3", title: "Stock count helper", location: "Nyamitanga", skills: ["Stock taking", "Inventory"], description: "One-day end-of-month count.", createdAt: 3 },
+  { id: "j4", title: "Café barista shift", location: "Mbarara Central", skills: ["Barista", "Customer service", "Cash handling"], description: "Morning rush, 6am–12pm.", createdAt: 4 },
+];
+
+export const vectorize = (skills: string[]) => SKILLS.map((s) => (skills.includes(s) ? 1 : 0));
+
+export function cosine(a: number[], b: number[]) {
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) { const x = a[i] ?? 0, y = b[i] ?? 0; dot += x * y; na += x * x; nb += y * y; }
+  if (!na || !nb) return 0;
+  return dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+
+/** Returns match percentage 0–100 (cosine + 0.08 location bonus, clamped to 1). */
+export function matchScore(workerSkills: string[], workerLoc: string, jobSkills: string[], jobLoc: string) {
+  let s = cosine(vectorize(workerSkills), vectorize(jobSkills));
+  if (workerLoc === jobLoc) s += 0.08;
+  return Math.round(Math.min(1, s) * 100);
+}
+
+export function load<T>(key: string, fallback: T): T {
+  try { const v = localStorage.getItem("qs_" + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+}
+export function save(key: string, v: unknown) { localStorage.setItem("qs_" + key, JSON.stringify(v)); }
