@@ -7,8 +7,8 @@ export const LOCATIONS = ["Mbarara Central", "Kakoba", "Nyamitanga", "Ruti"];
 
 export type Worker = { id: string; name: string; location: string; skills: string[] };
 export type Job = { id: string; title: string; location: string; skills: string[]; description: string; createdAt: number };
-export type BizApp = { id: string; jobId: string; jobTitle: string; workerId: string; workerName: string; at: number };
-export type WorkerApp = { id: string; jobId: string; jobTitle: string; location: string; status: "Pending" | "Shortlisted"; at: number };
+export type BizApp = { id: string; jobId: string; jobTitle: string; workerId: string; workerName: string; at: number; completed?: boolean; rated?: boolean };
+export type WorkerApp = { id: string; jobId: string; jobTitle: string; location: string; status: "Pending" | "Shortlisted"; at: number; rated?: boolean };
 
 export const SEED_WORKERS: Worker[] = [
   { id: "w1", name: "Amina N.", location: "Mbarara Central", skills: ["Customer service", "Cash handling", "Sales"] },
