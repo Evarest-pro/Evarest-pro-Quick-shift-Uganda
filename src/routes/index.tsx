@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
-  SKILLS, LOCATIONS, SEED_WORKERS, SEED_JOBS, matchScore, load, save,
-  type Worker, type Job, type BizApp, type WorkerApp,
+  SKILLS, LOCATIONS, SEED_WORKERS, SEED_JOBS, SEED_RATINGS, matchScore, avgRating, load, save,
+  type Worker, type Job, type BizApp, type WorkerApp, type Rating, type BizProfile,
 } from "@/lib/quickshift";
 
 export const Route = createFileRoute("/")({
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/")({
 
 type Role = "business" | "worker" | null;
 const DEFAULT_PROFILE: Worker = { id: "me", name: "", location: "Mbarara Central", skills: [] };
+const DEFAULT_BIZ: BizProfile = { name: "Mbarara Fresh Mart", location: "Mbarara Central", about: "Family-run supermarket hiring weekend and holiday shift staff." };
 
 function App() {
   const [ready, setReady] = useState(false);
@@ -33,6 +34,9 @@ function App() {
   const [workerApps, setWorkerApps] = useState<WorkerApp[]>([]);
   const [profile, setProfile] = useState<Worker>(DEFAULT_PROFILE);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
+  const [verified, setVerified] = useState<string[]>([]);
+  const [ratings, setRatings] = useState<Rating[]>([]);
+  const [biz, setBiz] = useState<BizProfile>(DEFAULT_BIZ);
 
   useEffect(() => {
     const r = load<Role>("role", null);
@@ -45,6 +49,9 @@ function App() {
     setBizApps(load("bizApps", []));
     setWorkerApps(load("workerApps", []));
     setProfile(load("profile", { ...DEFAULT_PROFILE, name: "Amina N.", skills: ["Customer service", "Cash handling", "Sales"] }));
+    setVerified(load("verified", []));
+    setRatings(load("ratings", SEED_RATINGS));
+    setBiz(load("bizProfile", DEFAULT_BIZ));
     setReady(true);
   }, []);
 
@@ -54,10 +61,15 @@ function App() {
   useEffect(() => { if (ready) save("activeJob", activeJobId); }, [activeJobId, ready]);
   useEffect(() => { if (ready) save("bizApps", bizApps); }, [bizApps, ready]);
   useEffect(() => { if (ready) save("workerApps", workerApps); }, [workerApps, ready]);
+  useEffect(() => { if (ready) save("verified", verified); }, [verified, ready]);
+  useEffect(() => { if (ready) save("ratings", ratings); }, [ratings, ready]);
+
+  const addRating = (target: Rating["target"], name: string, stars: number, text: string) =>
+    setRatings((r) => [{ id: crypto.randomUUID(), target, name, stars, text, at: Date.now() }, ...r]);
 
   const pick = (r: Role) => { setRole(r); setTab(r === "worker" ? "profile" : "post"); };
   const tabs = role === "business"
-    ? [["post", "Post a Job"], ["matches", "Matches"], ["applied", "Applied"]]
+    ? [["post", "Post a Job"], ["matches", "Matches"], ["applied", "Applied"], ["bizprofile", "Profile"]]
     : [["profile", "Profile"], ["jobs", "Jobs"], ["apps", "Applications"]];
 
   return (
@@ -92,26 +104,37 @@ function App() {
           role === "business" ? (
             tab === "post" ? <PostJob onPost={(j) => { setJobs([j, ...jobs]); setActiveJobId(j.id); setTab("matches"); }} /> :
             tab === "matches" ? <Matches job={jobs.find((j) => j.id === activeJobId) ?? jobs[0]} jobs={jobs} setActive={setActiveJobId} workers={workers}
+              verified={verified} ratings={ratings}
               invited={bizApps} onInvite={(w, j) => {
                 if (bizApps.some((a) => a.workerId === w.id && a.jobId === j.id)) { toast("Already invited"); return; }
                 setBizApps([{ id: crypto.randomUUID(), jobId: j.id, jobTitle: j.title, workerId: w.id, workerName: w.name, at: Date.now() }, ...bizApps]);
                 toast.success(`${w.name} invited to apply`);
               }} /> :
-            <BizApplied apps={bizApps} />
+            tab === "applied" ? <BizApplied apps={bizApps}
+              onComplete={(a) => { setBizApps(bizApps.map((x) => x.id === a.id ? { ...x, completed: true } : x)); toast.success("Shift completed — rate the worker"); }}
+              onRate={(a, s, t) => { addRating("worker", a.workerName, s, t); setBizApps(bizApps.map((x) => x.id === a.id ? { ...x, rated: true } : x)); toast.success("Thanks for rating"); }} /> :
+            <BizProfileView profile={biz} completed={bizApps.filter((a) => a.completed).length}
+              onSave={(p) => { setBiz(p); save("bizProfile", p); toast.success("Business profile saved"); }} />
           ) : (
-            tab === "profile" ? <Profile profile={profile} onSave={(p) => { setProfile(p); save("profile", p); toast.success("Profile saved"); }} /> :
+            tab === "profile" ? <Profile profile={profile} verified={verified.includes(profile.name)} rating={avgRating(ratings, "worker", profile.name)}
+              onVerify={() => setVerified((v) => [...new Set([...v, profile.name])])}
+              onSave={(p) => { setProfile(p); save("profile", p); toast.success("Profile saved"); }} /> :
             tab === "jobs" ? <WorkerJobs jobs={jobs} profile={profile} applied={workerApps} onApply={(j) => {
               if (workerApps.some((a) => a.jobId === j.id)) { toast("Already applied"); return; }
               setWorkerApps([{ id: crypto.randomUUID(), jobId: j.id, jobTitle: j.title, location: j.location, status: Math.random() > 0.5 ? "Shortlisted" : "Pending", at: Date.now() }, ...workerApps]);
               toast.success(`Applied to ${j.title}`);
             }} /> :
-            <WorkerApps apps={workerApps} />
+            <WorkerApps apps={workerApps} onRate={(a, s, t) => {
+              addRating("business", a.jobTitle, s, t);
+              setWorkerApps(workerApps.map((x) => x.id === a.id ? { ...x, rated: true } : x));
+              toast.success("Thanks for your review");
+            }} />
           )}
       </main>
 
       {role && (
         <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-card sm:hidden">
-          <div className="mx-auto grid max-w-[720px] grid-cols-3">
+          <div className={`mx-auto grid max-w-[720px] ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
             {tabs.map(([k, l]) => (
               <button key={k} onClick={() => setTab(k!)}
                 className={`press min-h-14 text-sm font-semibold ${tab === k ? "text-primary" : "text-muted-foreground"}`}>
@@ -233,8 +256,9 @@ function Formula({ text }: { text: string }) {
   );
 }
 
-function Matches({ job, jobs, setActive, workers, invited, onInvite }: {
+function Matches({ job, jobs, setActive, workers, invited, onInvite, verified, ratings }: {
   job: Job | undefined; jobs: Job[]; setActive: (id: string) => void; workers: Worker[]; invited: BizApp[]; onInvite: (w: Worker, j: Job) => void;
+  verified: string[]; ratings: Rating[];
 }) {
   const [viewing, setViewing] = useState<string | null>(null);
   const ranked = useMemo(() => job ? workers.map((w) => ({ w, pct: matchScore(w.skills, w.location, job.skills, job.location) })).sort((a, b) => b.pct - a.pct) : [], [job, workers]);
@@ -254,8 +278,9 @@ function Matches({ job, jobs, setActive, workers, invited, onInvite }: {
           <div key={w.id} className="card-soft fade-in p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="font-bold"><span className="text-muted-foreground">#{i + 1}</span> {w.name}</div>
-                <div className="text-sm text-muted-foreground">📍 {w.location}</div>
+                <div className="flex flex-wrap items-center gap-1.5 font-bold"><span className="text-muted-foreground">#{i + 1}</span> {w.name}
+                  {verified.includes(w.name) && <Verified />}</div>
+                <div className="text-sm text-muted-foreground">📍 {w.location} <Stars r={avgRating(ratings, "worker", w.name)} /></div>
               </div>
               <Badge pct={pct} />
             </div>
@@ -279,27 +304,49 @@ function Matches({ job, jobs, setActive, workers, invited, onInvite }: {
 const fmt = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const Empty = ({ text }: { text: string }) => <div className="card-soft p-8 text-center text-muted-foreground">{text}</div>;
 
-function BizApplied({ apps }: { apps: BizApp[] }) {
+function BizApplied({ apps, onComplete, onRate }: { apps: BizApp[]; onComplete: (a: BizApp) => void; onRate: (a: BizApp, s: number, t: string) => void }) {
+  const [rating, setRating] = useState<BizApp | null>(null);
   if (!apps.length) return <Empty text="No applications yet. Post a job and tap Invite to apply." />;
   return (
     <div className="space-y-3">
       {apps.map((a) => (
         <div key={a.id} className="card-soft fade-in p-4">
-          <div className="font-bold">{a.workerName}</div>
-          <div className="text-sm">{a.jobTitle}</div>
-          <div className="text-xs text-muted-foreground">Invited {fmt(a.at)}</div>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="font-bold">{a.workerName}</div>
+              <div className="text-sm">{a.jobTitle}</div>
+              <div className="text-xs text-muted-foreground">Invited {fmt(a.at)}</div>
+            </div>
+            {a.completed && <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">Completed</span>}
+          </div>
+          {!a.completed ? (
+            <button onClick={() => onComplete(a)} className="press mt-3 min-h-11 w-full rounded-full bg-primary text-sm font-bold text-primary-foreground">Mark as Completed</button>
+          ) : (
+            <button disabled={a.rated} onClick={() => setRating(a)} className="press mt-3 min-h-11 w-full rounded-full border text-sm font-semibold disabled:opacity-50">
+              {a.rated ? "Rated ✓" : "⭐ Rate Worker"}
+            </button>
+          )}
         </div>
       ))}
+      {rating && <RateModal title={`Rate ${rating.workerName}`} onClose={() => setRating(null)}
+        onSubmit={(s, t) => { onRate(rating, s, t); setRating(null); }} />}
     </div>
   );
 }
 
-function Profile({ profile, onSave }: { profile: Worker; onSave: (p: Worker) => void }) {
+function Profile({ profile, onSave, verified, onVerify, rating }: {
+  profile: Worker; onSave: (p: Worker) => void; verified: boolean; onVerify: () => void; rating: { avg: number; count: number } | null;
+}) {
   const [p, setP] = useState(profile);
+  const [sending, setSending] = useState(false);
   return (
     <div className="space-y-5">
       <form className="card-soft space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); onSave(p); }}>
-        <h2 className="text-xl font-bold">My profile</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-xl font-bold">My profile</h2>
+          {verified && <span className="fade-in rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">✓ Verified Worker</span>}
+          <Stars r={rating} />
+        </div>
         <label className="block text-sm font-semibold">Name
           <input className={inputCls} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} />
         </label>
@@ -313,6 +360,16 @@ function Profile({ profile, onSave }: { profile: Worker; onSave: (p: Worker) => 
           <div className="text-xs font-semibold text-muted-foreground">Your skill vector</div>
           <code className="mt-1 block font-mono text-xs">[{SKILLS.map((s) => (p.skills.includes(s) ? 1 : 0)).join(", ")}]</code>
           <div className="mt-1 text-xs text-muted-foreground">{p.skills.length ? p.skills.join(" · ") : "No skills selected"}</div>
+        </div>
+        <div className="rounded-xl border p-3">
+          <div className="text-sm font-semibold">Verify identity</div>
+          <p className="text-xs text-muted-foreground">Verified workers get a trust badge businesses can see.</p>
+          <button type="button" disabled={verified || sending} onClick={() => {
+            setSending(true);
+            setTimeout(() => { setSending(false); onVerify(); toast.success("Phone verified"); }, 1500);
+          }} className="press mt-2 min-h-11 w-full rounded-full border border-primary text-sm font-bold text-primary disabled:opacity-60">
+            {verified ? "✓ Phone verified" : sending ? "Sending OTP…" : "Verify Phone Number"}
+          </button>
         </div>
         <button className="press min-h-12 w-full rounded-full bg-primary font-bold text-primary-foreground">Save profile</button>
       </form>
@@ -348,16 +405,82 @@ function WorkerJobs({ jobs, profile, applied, onApply }: { jobs: Job[]; profile:
   );
 }
 
-function WorkerApps({ apps }: { apps: WorkerApp[] }) {
+function WorkerApps({ apps, onRate }: { apps: WorkerApp[]; onRate: (a: WorkerApp, stars: number, text: string) => void }) {
+  const [rating, setRating] = useState<WorkerApp | null>(null);
   if (!apps.length) return <Empty text="You haven't applied yet. Browse Jobs and tap Apply." />;
   return (
     <div className="space-y-3">
       {apps.map((a) => (
-        <div key={a.id} className="card-soft fade-in flex items-center justify-between p-4">
-          <div><div className="font-bold">{a.jobTitle}</div><div className="text-xs text-muted-foreground">{a.location} · {fmt(a.at)}</div></div>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${a.status === "Shortlisted" ? "bg-primary text-primary-foreground" : "bg-accent-soft text-accent-foreground"}`}>{a.status}</span>
+        <div key={a.id} className="card-soft fade-in p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div><div className="font-bold">{a.jobTitle}</div><div className="text-xs text-muted-foreground">{a.location} · {fmt(a.at)}</div></div>
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${a.status === "Shortlisted" ? "bg-primary text-primary-foreground" : "bg-accent-soft text-accent-foreground"}`}>{a.status}</span>
+          </div>
+          <button disabled={a.rated} onClick={() => setRating(a)} className="press mt-3 min-h-11 w-full rounded-full border text-sm font-semibold disabled:opacity-50">
+            {a.rated ? "Rated ✓" : "⭐ Rate Job"}
+          </button>
         </div>
       ))}
+      {rating && <RateModal title={`Rate the business for "${rating.jobTitle}"`} onClose={() => setRating(null)}
+        onSubmit={(s, t) => { onRate(rating, s, t); setRating(null); }} />}
+    </div>
+  );
+}
+
+function RateModal({ title, onClose, onSubmit }: { title: string; onClose: () => void; onSubmit: (stars: number, text: string) => void }) {
+  const [stars, setStars] = useState(0);
+  const [text, setText] = useState("");
+  return (
+    <div className="fade-in fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4" onClick={onClose}>
+      <div role="dialog" aria-label={title} className="card-soft w-full max-w-sm space-y-4 bg-card p-5" onClick={(e) => e.stopPropagation()}>
+        <h3 className="text-lg font-bold">{title}</h3>
+        <div className="flex justify-center gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" aria-label={`${n} stars`} onClick={() => setStars(n)}
+              className={`press min-h-11 min-w-11 text-3xl ${n <= stars ? "text-accent" : "text-muted-foreground/40"}`}>★</button>
+          ))}
+        </div>
+        <textarea className={`${inputCls} min-h-20 py-2`} maxLength={200} placeholder="Short review (optional)" value={text} onChange={(e) => setText(e.target.value)} />
+        <div className="flex gap-2">
+          <button onClick={onClose} className="press min-h-11 flex-1 rounded-full border text-sm font-semibold">Cancel</button>
+          <button disabled={!stars} onClick={() => onSubmit(stars, text.trim())} className="press min-h-11 flex-1 rounded-full bg-primary text-sm font-bold text-primary-foreground disabled:opacity-50">Submit</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const Stars = ({ r }: { r: { avg: number; count: number } | null }) =>
+  r ? <span className="text-xs font-semibold text-muted-foreground">⭐ {r.avg} <span className="font-normal">({r.count})</span></span> : null;
+const Verified = () => <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">✓ Verified</span>;
+
+function BizProfileView({ profile, onSave, completed }: { profile: BizProfile; onSave: (p: BizProfile) => void; completed: number }) {
+  const [p, setP] = useState(profile);
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3">
+        {[["12", "Total shifts posted"], [String(completed), "Shifts completed"]].map(([a, b]) => (
+          <div key={b} className="card-soft p-3 text-center">
+            <div className="text-lg font-extrabold text-primary">{a}</div>
+            <div className="text-xs text-muted-foreground">{b}</div>
+          </div>
+        ))}
+      </div>
+      <form className="card-soft space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); onSave(p); }}>
+        <h2 className="text-xl font-bold">Business profile</h2>
+        <label className="block text-sm font-semibold">Business name
+          <input className={inputCls} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} />
+        </label>
+        <label className="block text-sm font-semibold">Location
+          <select className={inputCls} value={p.location} onChange={(e) => setP({ ...p, location: e.target.value })}>
+            {LOCATIONS.map((l) => <option key={l}>{l}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-semibold">About
+          <textarea className={`${inputCls} min-h-24 py-2`} maxLength={300} value={p.about} onChange={(e) => setP({ ...p, about: e.target.value })} />
+        </label>
+        <button className="press min-h-12 w-full rounded-full bg-primary font-bold text-primary-foreground">Save profile</button>
+      </form>
     </div>
   );
 }
