@@ -78,7 +78,7 @@ function App() {
         {role && (
           <nav className="mx-auto hidden max-w-[720px] gap-2 px-4 pb-3 sm:flex">
             {tabs.map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)}
+              <button key={k} onClick={() => setTab(k!)}
                 className={`press min-h-11 rounded-full px-5 text-sm font-semibold ${tab === k ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
                 {l}
               </button>
@@ -93,7 +93,7 @@ function App() {
             tab === "post" ? <PostJob onPost={(j) => { setJobs([j, ...jobs]); setActiveJobId(j.id); setTab("matches"); }} /> :
             tab === "matches" ? <Matches job={jobs.find((j) => j.id === activeJobId) ?? jobs[0]} jobs={jobs} setActive={setActiveJobId} workers={workers}
               invited={bizApps} onInvite={(w, j) => {
-                if (bizApps.some((a) => a.workerId === w.id && a.jobId === j.id)) return toast("Already invited");
+                if (bizApps.some((a) => a.workerId === w.id && a.jobId === j.id)) { toast("Already invited"); return; }
                 setBizApps([{ id: crypto.randomUUID(), jobId: j.id, jobTitle: j.title, workerId: w.id, workerName: w.name, at: Date.now() }, ...bizApps]);
                 toast.success(`${w.name} invited to apply`);
               }} /> :
@@ -101,7 +101,7 @@ function App() {
           ) : (
             tab === "profile" ? <Profile profile={profile} onSave={(p) => { setProfile(p); save("profile", p); toast.success("Profile saved"); }} /> :
             tab === "jobs" ? <WorkerJobs jobs={jobs} profile={profile} applied={workerApps} onApply={(j) => {
-              if (workerApps.some((a) => a.jobId === j.id)) return toast("Already applied");
+              if (workerApps.some((a) => a.jobId === j.id)) { toast("Already applied"); return; }
               setWorkerApps([{ id: crypto.randomUUID(), jobId: j.id, jobTitle: j.title, location: j.location, status: Math.random() > 0.5 ? "Shortlisted" : "Pending", at: Date.now() }, ...workerApps]);
               toast.success(`Applied to ${j.title}`);
             }} /> :
@@ -113,7 +113,7 @@ function App() {
         <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-card sm:hidden">
           <div className="mx-auto grid max-w-[720px] grid-cols-3">
             {tabs.map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)}
+              <button key={k} onClick={() => setTab(k!)}
                 className={`press min-h-14 text-sm font-semibold ${tab === k ? "text-primary" : "text-muted-foreground"}`}>
                 <span className={`mx-auto mb-1 block h-1 w-8 rounded-full ${tab === k ? "bg-primary" : "bg-transparent"}`} />
                 {l}
@@ -165,7 +165,7 @@ const inputCls = "mt-1 min-h-11 w-full rounded-xl border bg-card px-3 text-base"
 
 function PostJob({ onPost }: { onPost: (j: Job) => void }) {
   const [title, setTitle] = useState("");
-  const [location, setLocation] = useState(LOCATIONS[0]);
+  const [location, setLocation] = useState<string>(LOCATIONS[0]!);
   const [skills, setSkills] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   return (
@@ -180,8 +180,8 @@ function PostJob({ onPost }: { onPost: (j: Job) => void }) {
       </div>
       <form className="card-soft space-y-4 p-5" onSubmit={(e) => {
         e.preventDefault();
-        if (!title.trim()) return toast.error("Add a job title");
-        if (!skills.length) return toast.error("Pick at least one skill");
+        if (!title.trim()) { toast.error("Add a job title"); return; }
+        if (!skills.length) { toast.error("Pick at least one skill"); return; }
         onPost({ id: crypto.randomUUID(), title: title.trim(), location, skills, description, createdAt: Date.now() });
       }}>
         <h2 className="text-xl font-bold">Post a shift</h2>
@@ -234,7 +234,7 @@ function Formula({ text }: { text: string }) {
 }
 
 function Matches({ job, jobs, setActive, workers, invited, onInvite }: {
-  job?: Job; jobs: Job[]; setActive: (id: string) => void; workers: Worker[]; invited: BizApp[]; onInvite: (w: Worker, j: Job) => void;
+  job: Job | undefined; jobs: Job[]; setActive: (id: string) => void; workers: Worker[]; invited: BizApp[]; onInvite: (w: Worker, j: Job) => void;
 }) {
   const [viewing, setViewing] = useState<string | null>(null);
   const ranked = useMemo(() => job ? workers.map((w) => ({ w, pct: matchScore(w.skills, w.location, job.skills, job.location) })).sort((a, b) => b.pct - a.pct) : [], [job, workers]);
