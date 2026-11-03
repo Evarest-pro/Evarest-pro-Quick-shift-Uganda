@@ -44,6 +44,23 @@ export function matchScore(workerSkills: string[], workerLoc: string, jobSkills:
   return Math.round(Math.min(1, s) * 100);
 }
 
+export type Rating = { id: string; target: "worker" | "business"; name: string; stars: number; text: string; at: number };
+export type BizProfile = { name: string; location: string; about: string };
+
+export const SEED_RATINGS: Rating[] = [
+  { id: "r1", target: "worker", name: "Amina N.", stars: 5, text: "Punctual and friendly.", at: 1 },
+  { id: "r2", target: "worker", name: "Amina N.", stars: 5, text: "Great with customers.", at: 2 },
+  { id: "r3", target: "worker", name: "Amina N.", stars: 4, text: "Reliable.", at: 3 },
+  { id: "r4", target: "worker", name: "Brian K.", stars: 4, text: "Fast deliveries.", at: 4 },
+];
+
+/** Average stars (1 decimal) for a name/target, or null if no ratings. */
+export function avgRating(ratings: Rating[], target: Rating["target"], name: string) {
+  const r = ratings.filter((x) => x.target === target && x.name === name);
+  if (!r.length) return null;
+  return { avg: Math.round((r.reduce((s, x) => s + x.stars, 0) / r.length) * 10) / 10, count: r.length };
+}
+
 export function load<T>(key: string, fallback: T): T {
   try { const v = localStorage.getItem("qs_" + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
 }
