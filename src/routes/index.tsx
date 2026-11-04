@@ -53,9 +53,9 @@ function App() {
     const savedProfile = load("profile", { ...DEFAULT_PROFILE, name: "Amina N.", skills: ["Customer service", "Cash handling", "Sales"] });
     const normalized = { ...savedProfile, id: savedProfile.id === "me" ? "w1" : savedProfile.id };
     setProfile(normalized);
-    let applications = load<BizApp[]>("bizApps", []);
+    const applications = load<BizApp[]>("bizApps", []);
     for (const a of load<WorkerApp[]>("workerApps", [])) {
-      if (!applications.some((x) => x.jobId === a.jobId && x.workerId === normalized.id)) applications.push({ ...a, workerId: normalized.id, workerName: normalized.name, businessRated: a.rated });
+      if (!applications.some((x) => x.jobId === a.jobId && x.workerId === normalized.id)) applications.push({ ...a, workerId: normalized.id, workerName: normalized.name, businessRated: a.rated ?? false });
     }
     setBizApps(applications);
     setVerified(load<string[]>("verified", []).map((id) => SEED_WORKERS.find((w) => w.name === id)?.id ?? (id === normalized.name ? normalized.id : id)));
@@ -71,7 +71,7 @@ function App() {
   useEffect(() => { if (ready) save("bizApps", bizApps); }, [bizApps, ready]);
   useEffect(() => { if (ready) save("bizProfile", biz); }, [biz, ready]);
   useEffect(() => { if (ready) save("profile", profile); }, [profile, ready]);
-  const workerApps: WorkerApp[] = bizApps.filter((a) => a.workerId === profile.id).map((a) => ({ id: a.id, jobId: a.jobId, jobTitle: a.jobTitle, location: a.location ?? jobs.find((j) => j.id === a.jobId)?.location ?? profile.location, status: a.completed ? "Completed" : a.status ?? "Invited", at: a.at, rated: a.businessRated, businessName: a.businessName ?? biz.name }));
+  const workerApps: WorkerApp[] = bizApps.filter((a) => a.workerId === profile.id).map((a) => ({ id: a.id, jobId: a.jobId, jobTitle: a.jobTitle, location: a.location ?? jobs.find((j) => j.id === a.jobId)?.location ?? profile.location, status: a.completed ? "Completed" : a.status ?? "Invited", at: a.at, rated: a.businessRated ?? false, businessName: a.businessName ?? biz.name }));
   useEffect(() => { if (ready) save("verified", verified); }, [verified, ready]);
   useEffect(() => { if (ready) save("ratings", ratings); }, [ratings, ready]);
 
