@@ -7,8 +7,9 @@ export const LOCATIONS = ["Mbarara Central", "Kakoba", "Nyamitanga", "Ruti"];
 
 export type Worker = { id: string; name: string; location: string; skills: string[] };
 export type Job = { id: string; title: string; location: string; skills: string[]; description: string; createdAt: number };
-export type BizApp = { id: string; jobId: string; jobTitle: string; workerId: string; workerName: string; at: number; completed?: boolean; rated?: boolean };
-export type WorkerApp = { id: string; jobId: string; jobTitle: string; location: string; status: "Pending" | "Shortlisted"; at: number; rated?: boolean };
+export type ApplicationStatus = "Invited" | "Pending" | "Shortlisted" | "Completed";
+export type BizApp = { id: string; jobId: string; jobTitle: string; workerId: string; workerName: string; at: number; location?: string; businessName?: string; status?: ApplicationStatus; completed?: boolean; rated?: boolean; businessRated?: boolean };
+export type WorkerApp = { id: string; jobId: string; jobTitle: string; location: string; status: ApplicationStatus; at: number; rated?: boolean; businessName?: string };
 
 export const SEED_WORKERS: Worker[] = [
   { id: "w1", name: "Amina N.", location: "Mbarara Central", skills: ["Customer service", "Cash handling", "Sales"] },
@@ -44,7 +45,7 @@ export function matchScore(workerSkills: string[], workerLoc: string, jobSkills:
   return Math.round(Math.min(1, s) * 100);
 }
 
-export type Rating = { id: string; target: "worker" | "business"; name: string; stars: number; text: string; at: number };
+export type Rating = { id: string; target: "worker" | "business"; targetId?: string; name: string; stars: number; text: string; at: number };
 export type BizProfile = { name: string; location: string; about: string };
 
 export const SEED_RATINGS: Rating[] = [
@@ -55,8 +56,8 @@ export const SEED_RATINGS: Rating[] = [
 ];
 
 /** Average stars (1 decimal) for a name/target, or null if no ratings. */
-export function avgRating(ratings: Rating[], target: Rating["target"], name: string) {
-  const r = ratings.filter((x) => x.target === target && x.name === name);
+export function avgRating(ratings: Rating[], target: Rating["target"], name: string, targetId?: string) {
+  const r = ratings.filter((x) => x.target === target && (x.targetId && targetId ? x.targetId === targetId : x.name === name));
   if (!r.length) return null;
   return { avg: Math.round((r.reduce((s, x) => s + x.stars, 0) / r.length) * 10) / 10, count: r.length };
 }
@@ -65,3 +66,23 @@ export function load<T>(key: string, fallback: T): T {
   try { const v = localStorage.getItem("qs_" + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
 }
 export function save(key: string, v: unknown) { localStorage.setItem("qs_" + key, JSON.stringify(v)); }
+
+export function applyToJob(apps: BizApp[], job: Job, worker: Worker, businessName: string): BizApp[] {
+  const existing = apps.find((a) => a.jobId === job.id && a.workerId === worker.id);
+  if (existing) return apps.map((a) => a.id === existing.id && a.status === "Invited" ? { ...a, status: "Pending" } : a);
+  return [{ id: crypto.randomUUID(), jobId: job.id, jobTitle: job.title, location: job.location, workerId: worker.id, workerName: worker.name, businessName, status: "Pending", at: Date.now() }, ...apps];
+}
+
+export function transitionApplication(apps: BizApp[], id: string, next: "Shortlisted" | "Completed"): BizApp[] {
+  return apps.map((a) => {
+    if (a.id !== id) return a;
+    const status = a.completed ? "Completed" : a.status ?? "Invited";
+    if (next === "Shortlisted" && status === "Pending") return { ...a, status: next };
+    if (next === "Completed" && status === "Shortlisted") return { ...a, status: next, completed: true };
+    return a;
+  });
+}
+
+export function canRate(app: BizApp, target: Rating["target"]) {
+  return (app.completed === true || app.status === "Completed") && !(target === "worker" ? app.rated : app.businessRated);
+}
