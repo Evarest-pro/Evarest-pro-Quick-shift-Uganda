@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793850429236,
+      "tag": "0000_quickshift_core_schema",
+      "breakpoints": true
+    }
+  ]
 }

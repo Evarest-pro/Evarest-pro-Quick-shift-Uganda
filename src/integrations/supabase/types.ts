@@ -14,16 +14,182 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      applications: {
+        Row: {
+          business_id: string | null
+          business_rated: boolean
+          created_at: string
+          id: string
+          job_id: string
+          status: string
+          worker_id: string
+          worker_rated: boolean
+        }
+        Insert: {
+          business_id?: string | null
+          business_rated?: boolean
+          created_at?: string
+          id?: string
+          job_id: string
+          status?: string
+          worker_id: string
+          worker_rated?: boolean
+        }
+        Update: {
+          business_id?: string | null
+          business_rated?: boolean
+          created_at?: string
+          id?: string
+          job_id?: string
+          status?: string
+          worker_id?: string
+          worker_rated?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          business_id: string | null
+          business_name: string | null
+          created_at: string
+          description: string
+          id: string
+          location: string
+          skills: string[]
+          title: string
+        }
+        Insert: {
+          business_id?: string | null
+          business_name?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          location: string
+          skills?: string[]
+          title: string
+        }
+        Update: {
+          business_id?: string | null
+          business_name?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          location?: string
+          skills?: string[]
+          title?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          about: string
+          business_name: string | null
+          created_at: string
+          full_name: string
+          id: string
+          location: string | null
+          phone: string | null
+          skills: string[]
+          verified: boolean
+        }
+        Insert: {
+          about?: string
+          business_name?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          location?: string | null
+          phone?: string | null
+          skills?: string[]
+          verified?: boolean
+        }
+        Update: {
+          about?: string
+          business_name?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          location?: string | null
+          phone?: string | null
+          skills?: string[]
+          verified?: boolean
+        }
+        Relationships: []
+      }
+      ratings: {
+        Row: {
+          created_at: string
+          id: string
+          rater_id: string | null
+          stars: number
+          target: string
+          target_id: string | null
+          target_name: string
+          text: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          rater_id?: string | null
+          stars: number
+          target: string
+          target_id?: string | null
+          target_name?: string
+          text?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          rater_id?: string | null
+          stars?: number
+          target?: string
+          target_id?: string | null
+          target_name?: string
+          text?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "worker" | "business"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +316,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["worker", "business"],
+    },
   },
 } as const
