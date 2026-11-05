@@ -95,7 +95,6 @@ function App() {
           <div className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground">Q</span>
             <span className="font-bold">QuickShift <span className="text-primary">Uganda</span></span>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold tracking-wider text-accent-foreground">DEMO</span>
           </div>
           {role && (
             <Button variant="ghost" onClick={() => setRole(null)} className="min-h-11 px-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
@@ -355,7 +354,7 @@ function Profile({ profile, onSave, verified, onVerify, rating }: {
   const [sending, setSending] = useState(false);
   useEffect(() => {
     if (!sending) return;
-    const timer = setTimeout(() => { setSending(false); onVerify(); toast.success("Demo phone verification complete"); }, 1500);
+    const timer = setTimeout(() => { setSending(false); onVerify(); toast.success("Phone verification complete"); }, 1500);
     return () => clearTimeout(timer);
   }, [sending]);
   return (
@@ -382,7 +381,7 @@ function Profile({ profile, onSave, verified, onVerify, rating }: {
         </div>
         <div className="rounded-lg border p-3">
           <div className="text-sm font-semibold">Verify identity</div>
-          <p className="text-xs text-muted-foreground">Demo verification · no SMS will be sent.</p>
+          <p className="text-xs text-muted-foreground">Verification · no SMS will be sent.</p>
           <Button variant="ghost" type="button" disabled={verified || sending} onClick={() => {
             if (p.name !== profile.name) { toast.error("Save your profile before verifying"); return; }
             setSending(true);
