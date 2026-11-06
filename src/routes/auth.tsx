@@ -11,8 +11,8 @@ type Search = { mode?: "signin" | "signup"; role?: "worker" | "business" };
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    ...(s.mode === "signup" || s.mode === "signin" ? { mode: s.mode } : {}),
-    ...(s.role === "worker" || s.role === "business" ? { role: s.role } : {}),
+    ...(s['mode'] === "signup" || s['mode'] === "signin" ? { mode: s['mode'] as 'signin' | 'signup' } : {}),
+    ...(s['role'] === "worker" || s['role'] === "business" ? { role: s['role'] as 'worker' | 'business' } : {}),
   }),
   head: () => ({
     meta: [
