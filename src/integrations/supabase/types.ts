@@ -187,6 +187,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      set_my_role: {
+        Args: {
+          _business_name?: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "worker" | "business"

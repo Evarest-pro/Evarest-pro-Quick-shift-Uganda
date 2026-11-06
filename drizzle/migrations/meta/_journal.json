@@ -8,6 +8,13 @@
       "when": 1793850429236,
       "tag": "0000_quickshift_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793965963527,
+      "tag": "0001_role_selection",
+      "breakpoints": true
     }
   ]
 }
