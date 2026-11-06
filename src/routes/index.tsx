@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { BriefcaseBusiness, Users, UserRound, MapPin, ArrowRight, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import shopImage from "@/assets/mbarara-shop.jpg";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-export function Header({ right }: { right?: React.ReactNode }) {
+export function Header({ right }: { right?: ReactNode }) {
   return (
     <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
       <div className="mx-auto flex max-w-[960px] items-center justify-between px-4 py-3">
