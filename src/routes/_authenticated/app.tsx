@@ -33,7 +33,7 @@ async function loadAll() {
   ]);
   const err = roles.error ?? profiles.error ?? jobs.error ?? apps.error ?? ratings.error;
   if (err) throw err;
-  return { uid, role: (roles.data[0]?.role ?? null) as "worker" | "business" | null, profiles: profiles.data, jobs: jobs.data, apps: apps.data, ratings: ratings.data };
+  return { uid, role: (roles.data?.[0]?.role ?? null) as "worker" | "business" | null, profiles: profiles.data ?? [], jobs: jobs.data ?? [], apps: apps.data ?? [], ratings: ratings.data ?? [] };
 }
 
 function App() {
@@ -73,7 +73,7 @@ function App() {
     return {
       id: a.id, jobId: a.job_id, jobTitle: j?.title ?? "Shift", location: j?.location ?? "", workerId: a.worker_id,
       workerName: profileById.get(a.worker_id)?.full_name || "Worker", businessName: bizName, at: Date.parse(a.created_at),
-      status: a.status as BizApp["status"], completed: a.status === "Completed", rated: a.worker_rated, businessRated: a.business_rated,
+      status: a.status as NonNullable<BizApp["status"]>, completed: a.status === "Completed", rated: a.worker_rated, businessRated: a.business_rated,
     };
   });
   const ratings: Rating[] = d.ratings.map((r) => ({ id: r.id, target: r.target as Rating["target"], ...(r.target_id ? { targetId: r.target_id } : {}), name: r.target_name, stars: r.stars, text: r.text, at: Date.parse(r.created_at) }));
