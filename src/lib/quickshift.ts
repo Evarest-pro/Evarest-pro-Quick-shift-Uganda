@@ -86,3 +86,20 @@ export function transitionApplication(apps: BizApp[], id: string, next: "Shortli
 export function canRate(app: BizApp, target: Rating["target"]) {
   return (app.completed === true || app.status === "Completed") && !(target === "worker" ? app.rated : app.businessRated);
 }
+
+export type Reminder = { id: string; text: string };
+/** Workers: upcoming (shortlisted) shifts and open invitations. Businesses: shortlisted shifts awaiting completion and completed shifts awaiting a review. */
+export function reminders(apps: BizApp[], role: "worker" | "business"): Reminder[] {
+  const out: Reminder[] = [];
+  for (const a of apps) {
+    const status = a.completed ? "Completed" : a.status ?? "Invited";
+    if (role === "worker") {
+      if (status === "Shortlisted") out.push({ id: a.id, text: `Upcoming shift: ${a.jobTitle} — you're shortlisted, be ready to start.` });
+      else if (status === "Invited") out.push({ id: a.id, text: `${a.businessName ?? "A business"} invited you to "${a.jobTitle}". Respond in Applications.` });
+    } else {
+      if (status === "Shortlisted") out.push({ id: a.id, text: `${a.workerName}'s shift "${a.jobTitle}" needs to be marked as completed.` });
+      else if (status === "Completed" && !a.rated) out.push({ id: a.id, text: `Review ${a.workerName} for "${a.jobTitle}".` });
+    }
+  }
+  return out;
+}

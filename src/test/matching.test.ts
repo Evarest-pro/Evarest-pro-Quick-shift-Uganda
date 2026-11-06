@@ -68,3 +68,18 @@ describe("shared application lifecycle", () => {
     localStorage.removeItem("qs_testApplications");
   });
 });
+
+import { reminders } from "@/lib/quickshift";
+describe("reminders", () => {
+  const base: BizApp = { id: "a", jobId: "j", jobTitle: "Cashier", workerId: "w", workerName: "Amina", at: 1, status: "Shortlisted" };
+  it("reminds workers about shortlisted (upcoming) shifts", () => {
+    expect(reminders([base], "worker")).toHaveLength(1);
+  });
+  it("reminds businesses to complete shortlisted shifts and review completed ones", () => {
+    expect(reminders([base, { ...base, id: "b", status: "Completed", completed: true }], "business")).toHaveLength(2);
+    expect(reminders([{ ...base, status: "Completed", completed: true, rated: true }], "business")).toHaveLength(0);
+  });
+  it("gives no reminders for pending applications", () => {
+    expect(reminders([{ ...base, status: "Pending" }], "worker")).toHaveLength(0);
+  });
+});
