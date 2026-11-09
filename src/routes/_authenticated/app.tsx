@@ -16,6 +16,8 @@ export const Route = createFileRoute("/_authenticated/app")({
       { name: "description", content: "Post shifts, find matching workers, apply and review — QuickShift workspace." },
       { property: "og:title", content: "Your shifts — QuickShift Uganda" },
       { property: "og:description", content: "QuickShift worker and business workspace." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: App,
@@ -23,7 +25,8 @@ export const Route = createFileRoute("/_authenticated/app")({
 
 async function loadAll() {
   const { data: u } = await supabase.auth.getUser();
-  const uid = u.user!.id;
+  if (!u.user) throw new Error("Please sign in to load your workspace");
+  const uid = u.user.id;
   const [roles, profiles, jobs, apps, ratings] = await Promise.all([
     supabase.from("user_roles").select("role").eq("user_id", uid),
     supabase.from("profiles").select("*"),
@@ -92,9 +95,10 @@ function App() {
     const a = allApps.find((x) => x.id === id);
     const raw = d.apps.find((x) => x.id === id);
     if (!a || !raw || !canRate(a, target) || stars < 1 || stars > 5) return;
-    const { error } = await supabase.from("ratings").insert({ target, target_id: target === "worker" ? a.workerId : raw.business_id, target_name: target === "worker" ? a.workerName : a.businessName ?? "", rater_id: uid, stars, text });
+    const { error } = await supabase.from("ratings").insert({ application_id: id, target, target_id: target === "worker" ? a.workerId : raw.business_id, target_name: target === "worker" ? a.workerName : a.businessName ?? "", rater_id: uid, stars, text });
     if (error) { toast.error(error.message); return; }
-    await run(supabase.from("applications").update(target === "worker" ? { worker_rated: true } : { business_rated: true }).eq("id", id), "Review saved. Thank you!");
+    toast.success("Review saved. Thank you!");
+    await refresh();
   };
   const apply = async (jobId: string, ok: string) => {
     const existing = myApps.find((a) => a.jobId === jobId);
