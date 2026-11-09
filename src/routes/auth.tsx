@@ -20,6 +20,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or create a QuickShift account as a worker or business." },
       { property: "og:title", content: "Sign in — QuickShift Uganda" },
       { property: "og:description", content: "Create your worker or business account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,

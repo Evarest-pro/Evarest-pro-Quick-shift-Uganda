@@ -126,6 +126,7 @@ export type Database = {
       }
       ratings: {
         Row: {
+          application_id: string | null
           created_at: string
           id: string
           rater_id: string | null
@@ -136,6 +137,7 @@ export type Database = {
           text: string
         }
         Insert: {
+          application_id?: string | null
           created_at?: string
           id?: string
           rater_id?: string | null
@@ -146,6 +148,7 @@ export type Database = {
           text?: string
         }
         Update: {
+          application_id?: string | null
           created_at?: string
           id?: string
           rater_id?: string | null
@@ -155,7 +158,15 @@ export type Database = {
           target_name?: string
           text?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ratings_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
