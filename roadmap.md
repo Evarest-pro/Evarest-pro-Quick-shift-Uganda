@@ -1,10 +1,6 @@
-# Roadmap — QuickShift: demo → real app
+# Roadmap — QuickShift account and hiring checks
 
-- [ ] Enable Lovable Cloud backend
-- [ ] Enable email/password auth + Google sign-in
-- [ ] Database migration: profiles, user_roles (worker/business), jobs, applications, ratings, business profiles + RLS + grants + seed data
-- [ ] Auth page (/auth): sign up with role picker, sign in, Google button, password reset
-- [ ] Protected app shell under _authenticated; role-based worker/business experiences
-- [ ] Migrate all app data from localStorage to Supabase (jobs, applications, ratings, verification, profiles)
-- [ ] Keep matching algorithm, styling, verification, reviews, reminders working on real data
-- [ ] Tests + browser verification of signup → post job → apply → shortlist → complete → review flow
+- [x] Cloud accounts, role selection, protected workspace and online data
+- [ ] Enforce hiring transitions and one review per completed shift at the database boundary
+- [ ] Verify signup and worker/business hiring, reminders and reviews on desktop and phone
+- [ ] Run regression tests and check app errors

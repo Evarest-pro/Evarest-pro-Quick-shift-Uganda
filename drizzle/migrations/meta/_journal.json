@@ -15,6 +15,13 @@
       "when": 1793965963527,
       "tag": "0001_role_selection",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794209482581,
+      "tag": "0002_enforce_hiring_lifecycle",
+      "breakpoints": true
     }
   ]
 }
