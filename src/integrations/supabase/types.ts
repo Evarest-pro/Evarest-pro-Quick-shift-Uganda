@@ -61,9 +61,13 @@ export type Database = {
           business_name: string | null
           created_at: string
           description: string
+          end_time: string | null
           id: string
           location: string
+          pay_ugx: number | null
+          shift_date: string | null
           skills: string[]
+          start_time: string | null
           title: string
         }
         Insert: {
@@ -71,9 +75,13 @@ export type Database = {
           business_name?: string | null
           created_at?: string
           description?: string
+          end_time?: string | null
           id?: string
           location: string
+          pay_ugx?: number | null
+          shift_date?: string | null
           skills?: string[]
+          start_time?: string | null
           title: string
         }
         Update: {
@@ -81,16 +89,53 @@ export type Database = {
           business_name?: string | null
           created_at?: string
           description?: string
+          end_time?: string | null
           id?: string
           location?: string
+          pay_ugx?: number | null
+          shift_date?: string | null
           skills?: string[]
+          start_time?: string | null
           title?: string
         }
         Relationships: []
       }
+      messages: {
+        Row: {
+          application_id: string
+          body: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          application_id: string
+          body: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          application_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           about: string
+          avatar_url: string | null
           business_name: string | null
           created_at: string
           full_name: string
@@ -102,6 +147,7 @@ export type Database = {
         }
         Insert: {
           about?: string
+          avatar_url?: string | null
           business_name?: string | null
           created_at?: string
           full_name?: string
@@ -113,6 +159,7 @@ export type Database = {
         }
         Update: {
           about?: string
+          avatar_url?: string | null
           business_name?: string | null
           created_at?: string
           full_name?: string
