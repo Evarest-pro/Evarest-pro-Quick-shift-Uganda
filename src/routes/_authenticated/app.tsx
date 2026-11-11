@@ -36,7 +36,13 @@ async function loadAll() {
   ]);
   const err = roles.error ?? profiles.error ?? jobs.error ?? apps.error ?? ratings.error;
   if (err) throw err;
-  return { uid, role: (roles.data?.[0]?.role ?? null) as "worker" | "business" | null, profiles: profiles.data ?? [], jobs: jobs.data ?? [], apps: apps.data ?? [], ratings: ratings.data ?? [] };
+  const paths = (profiles.data ?? []).map((p) => p.avatar_url).filter((x): x is string => !!x);
+  const avatars = new Map<string, string>();
+  if (paths.length) {
+    const { data: signed } = await supabase.storage.from("avatars").createSignedUrls(paths, 3600);
+    for (const s of signed ?? []) if (s.path && s.signedUrl) avatars.set(s.path, s.signedUrl);
+  }
+  return { avatars, uid, role: (roles.data?.[0]?.role ?? null) as "worker" | "business" | null, profiles: profiles.data ?? [], jobs: jobs.data ?? [], apps: apps.data ?? [], ratings: ratings.data ?? [] };
 }
 
 function App() {
@@ -68,7 +74,7 @@ function App() {
 
   const me = d.profiles.find((p) => p.id === uid);
   const profileById = new Map(d.profiles.map((p) => [p.id, p]));
-  const jobs: Job[] = d.jobs.map((j) => ({ id: j.id, title: j.title, location: j.location, skills: j.skills, description: j.description, createdAt: Date.parse(j.created_at) }));
+  const jobs: Job[] = d.jobs.map((j) => ({ id: j.id, title: j.title, location: j.location, skills: j.skills, description: j.description, createdAt: Date.parse(j.created_at), shiftDate: j.shift_date ?? undefined, startTime: j.start_time ?? undefined, endTime: j.end_time ?? undefined, payUgx: j.pay_ugx ?? undefined }));
   const jobById = new Map(d.jobs.map((j) => [j.id, j]));
   const allApps: BizApp[] = d.apps.map((a) => {
     const j = jobById.get(a.job_id);
@@ -80,10 +86,18 @@ function App() {
     };
   });
   const ratings: Rating[] = d.ratings.map((r) => ({ id: r.id, target: r.target as Rating["target"], ...(r.target_id ? { targetId: r.target_id } : {}), name: r.target_name, stars: r.stars, text: r.text, at: Date.parse(r.created_at) }));
-  const workers: Worker[] = d.profiles.filter((p) => !p.business_name).map((p) => ({ id: p.id, name: p.full_name || "Worker", location: p.location ?? "Mbarara Central", skills: p.skills }));
+  const av = (p?: { avatar_url: string | null }) => (p?.avatar_url ? d.avatars.get(p.avatar_url) : undefined);
+  const workers: Worker[] = d.profiles.filter((p) => !p.business_name && p.id !== uid).map((p) => ({ id: p.id, name: p.full_name || "Worker", location: p.location ?? "Mbarara Central", skills: p.skills, avatar: av(p) }));
+  const uploadPhoto = async (f: File) => {
+    const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
+    const path = `${uid}/avatar-${Date.now()}.${ext}`;
+    const up = await supabase.storage.from("avatars").upload(path, f, { contentType: f.type, upsert: true });
+    if (up.error) { toast.error(up.error.message); return; }
+    await run(supabase.from("profiles").update({ avatar_url: path }).eq("id", uid), "Photo updated");
+  };
   const verified = d.profiles.filter((p) => p.verified).map((p) => p.id);
-  const profile: Worker = { id: uid, name: me?.full_name ?? "", location: me?.location ?? "Mbarara Central", skills: me?.skills ?? [] };
-  const biz: BizProfile = { name: me?.business_name ?? "", location: me?.location ?? "Mbarara Central", about: me?.about ?? "" };
+  const profile: Worker = { id: uid, name: me?.full_name ?? "", location: me?.location ?? "Mbarara Central", skills: me?.skills ?? [], avatar: av(me) };
+  const biz: BizProfile = { name: me?.business_name ?? "", location: me?.location ?? "Mbarara Central", about: me?.about ?? "", avatar: av(me) };
   const myJobs = jobs.filter((j) => jobById.get(j.id)?.business_id === uid);
   const bizApps = allApps.filter((a) => d.apps.find((x) => x.id === a.id)?.business_id === uid);
   const myApps = allApps.filter((a) => a.workerId === uid);
@@ -132,7 +146,7 @@ function App() {
         )}
         {role === "business" ? (
           current === "post" ? <PostJob onPost={async (j) => {
-            const { data: row, error } = await supabase.from("jobs").insert({ business_id: uid, business_name: biz.name, title: j.title, location: j.location, skills: j.skills, description: j.description }).select("id").single();
+            const { data: row, error } = await supabase.from("jobs").insert({ business_id: uid, business_name: biz.name, title: j.title, location: j.location, skills: j.skills, description: j.description, shift_date: j.shiftDate ?? null, start_time: j.startTime ?? null, end_time: j.endTime ?? null, pay_ugx: j.payUgx ?? null }).select("id").single();
             if (error) { toast.error(error.message); return; }
             await refresh(); setActiveJobId(row.id); setTab("matches");
           }} /> :
@@ -142,18 +156,18 @@ function App() {
               if (bizApps.some((a) => a.workerId === w.id && a.jobId === j.id)) { toast("Already invited"); return; }
               void run(supabase.from("applications").insert({ job_id: j.id, worker_id: w.id, business_id: uid, status: "Invited" }), `${w.name} invited to apply`);
             }} /> :
-          current === "applied" ? <BizApplied apps={bizApps}
+          current === "applied" ? <BizApplied uid={uid} apps={bizApps}
             onShortlist={(a) => void run(supabase.from("applications").update({ status: "Shortlisted" }).eq("id", a.id).eq("status", "Pending"), "Worker shortlisted")}
             onComplete={(a) => void run(supabase.from("applications").update({ status: "Completed" }).eq("id", a.id).eq("status", "Shortlisted"), "Shift completed")}
             onRate={(a, s, t) => void review(a.id, "worker", s, t)} /> :
-          <BizProfileView profile={biz} rating={avgRating(ratings, "business", biz.name, uid)} completed={bizApps.filter((a) => a.completed).length} posted={myJobs.length}
+          <BizProfileView profile={biz} rating={avgRating(ratings, "business", biz.name, uid)} completed={bizApps.filter((a) => a.completed).length} posted={myJobs.length} onPhoto={(f) => void uploadPhoto(f)}
             onSave={(p) => void run(supabase.from("profiles").update({ business_name: p.name, location: p.location, about: p.about }).eq("id", uid), "Business profile saved")} />
         ) : (
-          current === "profile" ? <Profile profile={profile} verified={verified.includes(uid)} rating={avgRating(ratings, "worker", profile.name, uid)}
+          current === "profile" ? <Profile onPhoto={(f) => void uploadPhoto(f)} profile={profile} verified={verified.includes(uid)} rating={avgRating(ratings, "worker", profile.name, uid)}
             onVerify={() => void run(supabase.from("profiles").update({ verified: true }).eq("id", uid))}
             onSave={(p) => void run(supabase.from("profiles").update({ full_name: p.name, location: p.location, skills: p.skills }).eq("id", uid), "Profile saved")} /> :
           current === "jobs" ? <WorkerJobs jobs={jobs} profile={profile} applied={workerApps} onApply={(j) => void apply(j.id, `Applied to ${j.title}`)} /> :
-          <WorkerApps apps={workerApps} onAccept={(a) => void apply(a.jobId, "Invitation accepted — application submitted")} onRate={(a, s, t) => void review(a.id, "business", s, t)} />
+          <WorkerApps uid={uid} apps={workerApps} onAccept={(a) => void apply(a.jobId, "Invitation accepted — application submitted")} onRate={(a, s, t) => void review(a.id, "business", s, t)} />
         )}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-card sm:hidden">
