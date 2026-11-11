@@ -5,8 +5,8 @@ export const SKILLS = [
 
 export const LOCATIONS = ["Mbarara Central", "Kakoba", "Nyamitanga", "Ruti"];
 
-export type Worker = { id: string; name: string; location: string; skills: string[] };
-export type Job = { id: string; title: string; location: string; skills: string[]; description: string; createdAt: number };
+export type Worker = { id: string; name: string; location: string; skills: string[]; avatar?: string | undefined };
+export type Job = { id: string; title: string; location: string; skills: string[]; description: string; createdAt: number; shiftDate?: string | undefined; startTime?: string | undefined; endTime?: string | undefined; payUgx?: number | undefined };
 export type ApplicationStatus = "Invited" | "Pending" | "Shortlisted" | "Completed";
 export type BizApp = { id: string; jobId: string; jobTitle: string; workerId: string; workerName: string; at: number; location?: string; businessName?: string; status?: ApplicationStatus; completed?: boolean; rated?: boolean; businessRated?: boolean };
 export type WorkerApp = { id: string; jobId: string; jobTitle: string; location: string; status: ApplicationStatus; at: number; rated?: boolean; businessName?: string };
@@ -46,7 +46,7 @@ export function matchScore(workerSkills: string[], workerLoc: string, jobSkills:
 }
 
 export type Rating = { id: string; target: "worker" | "business"; targetId?: string; name: string; stars: number; text: string; at: number };
-export type BizProfile = { name: string; location: string; about: string };
+export type BizProfile = { name: string; location: string; about: string; avatar?: string | undefined };
 
 export const SEED_RATINGS: Rating[] = [
   { id: "r1", target: "worker", name: "Amina N.", stars: 5, text: "Punctual and friendly.", at: 1 },
@@ -102,4 +102,13 @@ export function reminders(apps: BizApp[], role: "worker" | "business"): Reminder
     }
   }
   return out;
+}
+
+export const formatUGX = (n: number) => "UGX " + n.toLocaleString("en-UG");
+export function shiftSummary(j: Pick<Job, "shiftDate" | "startTime" | "endTime" | "payUgx">) {
+  const parts: string[] = [];
+  if (j.shiftDate) parts.push(new Date(j.shiftDate + "T00:00:00").toLocaleDateString("en-UG", { weekday: "short", day: "numeric", month: "short" }));
+  if (j.startTime) parts.push(j.endTime ? `${j.startTime}–${j.endTime}` : j.startTime);
+  if (j.payUgx) parts.push(formatUGX(j.payUgx));
+  return parts.join(" · ");
 }
