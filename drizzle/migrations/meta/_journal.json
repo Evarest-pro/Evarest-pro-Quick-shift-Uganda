@@ -29,6 +29,13 @@
       "when": 1794402435362,
       "tag": "0003_photos_shift_details_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797955074551,
+      "tag": "0004_tighten_profile_review_photo_access",
+      "breakpoints": true
     }
   ]
 }
