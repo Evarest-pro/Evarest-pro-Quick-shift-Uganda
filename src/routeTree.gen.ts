@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as ApiPublicApplicationsRouteImport } from './routes/api/public/applications'
 import { Route as ApiPublicJobsRouteImport } from './routes/api/public/jobs'
+import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
 import { Route as ApiPublicRatingsRouteImport } from './routes/api/public/ratings'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -57,6 +58,11 @@ const ApiPublicJobsRoute = ApiPublicJobsRouteImport.update({
   path: '/api/public/jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
+  id: '/api/public/links',
+  path: '/api/public/links',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicProfileRoute = ApiPublicProfileRouteImport.update({
   id: '/api/public/profile',
   path: '/api/public/profile',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRoute
   '/api/public/applications': typeof ApiPublicApplicationsRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/app': typeof AuthenticatedAppRoute
   '/api/public/applications': typeof ApiPublicApplicationsRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/api/public/applications': typeof ApiPublicApplicationsRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/public/applications'
     | '/api/public/jobs'
+    | '/api/public/links'
     | '/api/public/profile'
     | '/api/public/ratings'
     | '/api/public/version'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/public/applications'
     | '/api/public/jobs'
+    | '/api/public/links'
     | '/api/public/profile'
     | '/api/public/ratings'
     | '/api/public/version'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/api/public/applications'
     | '/api/public/jobs'
+    | '/api/public/links'
     | '/api/public/profile'
     | '/api/public/ratings'
     | '/api/public/version'
@@ -186,6 +198,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicApplicationsRoute: typeof ApiPublicApplicationsRouteWithChildren
   ApiPublicJobsRoute: typeof ApiPublicJobsRoute
+  ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicProfileRoute: typeof ApiPublicProfileRoute
   ApiPublicRatingsRoute: typeof ApiPublicRatingsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/jobs'
       fullPath: '/api/public/jobs'
       preLoaderRoute: typeof ApiPublicJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/links': {
+      id: '/api/public/links'
+      path: '/api/public/links'
+      fullPath: '/api/public/links'
+      preLoaderRoute: typeof ApiPublicLinksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/profile': {
@@ -333,6 +353,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicApplicationsRoute: ApiPublicApplicationsRouteWithChildren,
   ApiPublicJobsRoute: ApiPublicJobsRoute,
+  ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicProfileRoute: ApiPublicProfileRoute,
   ApiPublicRatingsRoute: ApiPublicRatingsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

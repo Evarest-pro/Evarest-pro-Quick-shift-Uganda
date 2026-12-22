@@ -119,6 +119,14 @@ export function createRating(input: CreateRatingInput): Promise<CreateRatingOutp
   return api.post<CreateRatingOutput>(`/api/public/ratings`, input).then((data) => _knownEnums(data, {"props":{"target":{"enum":["worker","business"]}}}) as CreateRatingOutput);
 }
 
+export interface GetAppLinksOutput {
+  resetPasswordUrl: string;
+}
+/** Website pages the phone app sends people to. Holds no personal data. */
+export function getAppLinks(): Promise<GetAppLinksOutput> {
+  return api.get<GetAppLinksOutput>(`/api/public/links`);
+}
+
 export interface GetWorkspaceOutput {
   me: {
     id: string;
