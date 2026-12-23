@@ -36,6 +36,13 @@
       "when": 1797955074551,
       "tag": "0004_tighten_profile_review_photo_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798000950971,
+      "tag": "0005_reports_and_blocks",
+      "breakpoints": true
     }
   ]
 }

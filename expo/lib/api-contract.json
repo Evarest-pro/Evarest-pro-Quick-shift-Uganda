@@ -3,6 +3,43 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "blockUser",
+      "method": "POST",
+      "path": "/api/public/blocks",
+      "file": "src/routes/api/public/blocks.ts",
+      "summary": "Hides another person's shifts, applications, messages and reviews from the caller.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "chooseRole",
       "method": "POST",
       "path": "/api/public/profile",
@@ -841,6 +878,14 @@
               ],
               "additionalProperties": false
             }
+          },
+          "blockedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
           }
         },
         "required": [
@@ -848,7 +893,8 @@
           "people",
           "jobs",
           "applications",
-          "ratings"
+          "ratings",
+          "blockedIds"
         ],
         "additionalProperties": false
       }
@@ -919,6 +965,59 @@
       }
     },
     {
+      "name": "reportUser",
+      "method": "POST",
+      "path": "/api/public/reports",
+      "file": "src/routes/api/public/reports.ts",
+      "summary": "Reports another person, optionally about one application's messages or review.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "default": "",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "userId",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendMessage",
       "method": "POST",
       "path": "/api/public/applications/$id/messages",
@@ -972,6 +1071,42 @@
           "senderId",
           "body",
           "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "unblockUser",
+      "method": "DELETE",
+      "path": "/api/public/blocks/$id",
+      "file": "src/routes/api/public/blocks.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "userId"
         ],
         "additionalProperties": false
       }
@@ -1199,16 +1334,19 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/quickshift.ts": "sha256:5c4728cbd00d39ae81d3cadaf490203a12da678df39ae92bd83abb84b624a289",
+    "src/lib/api-schemas/quickshift.ts": "sha256:67c37fe65d0bf250c7ac533929eb0cb724206d345b285e0b7f346632a6438c38",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/applications.$id.messages.ts": "sha256:16ec5583a72cc914f747a64144641dcf527193b5f54146a8ed0da4fb48d2a9e0",
     "src/routes/api/public/applications.$id.ts": "sha256:9db6a7b15a63efc2512d15bf781becc3caf01908287893a13fcbfd6a84f695e8",
     "src/routes/api/public/applications.ts": "sha256:76779721dcdc052d8ea75e8c1fdfe8e8375f8ccddea272c65c365b57a1d4a6d7",
+    "src/routes/api/public/blocks.$id.ts": "sha256:077cc3db107dd7eda6e94b3717918cb6eddb08390a6e6b6a0f589d56888c40ab",
+    "src/routes/api/public/blocks.ts": "sha256:259699423cb9cc68a29c198fdc02753633cef4a52dd50664a382609e500bb078",
     "src/routes/api/public/jobs.ts": "sha256:cec4b1a0a45e5ffab6741aa899334fb245dec64803af761456765fea56592072",
     "src/routes/api/public/links.ts": "sha256:dff3427fa5bb68cfcaafacb67c983375802418747fa6d607a708d04b3904eb0d",
     "src/routes/api/public/profile.ts": "sha256:ded9d16f5b4956a59ac5d67641a5599f7ca46ef9bf150991b404a1ca383ade63",
     "src/routes/api/public/ratings.ts": "sha256:d17d5bfa532720f5b2a5a7656bb127b3c1f22f1a5b891326dea999e6aa88f1f7",
+    "src/routes/api/public/reports.ts": "sha256:3913d173ebc941b65995731017b4cd9d723bc144dbf68d603fa049c17beaefb9",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
-    "src/routes/api/public/workspace.ts": "sha256:ff5bf8573998d1aeae5a5f30243f929fd20f1e908f9c699e2288e7b949d4a006"
+    "src/routes/api/public/workspace.ts": "sha256:81e4dde6a36f432065454c2b26de1d780cdc44ed7bf2dbd8feda858d0cafd645"
   }
 }

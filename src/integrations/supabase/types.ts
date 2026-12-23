@@ -56,6 +56,45 @@ export type Database = {
           },
         ]
       }
+      content_reports: {
+        Row: {
+          application_id: string | null
+          created_at: string
+          id: string
+          note: string
+          reason: string
+          reported_user_id: string
+          reporter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string
+          reason: string
+          reported_user_id: string
+          reporter_id?: string
+        }
+        Update: {
+          application_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string
+          reason?: string
+          reported_user_id?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           business_id: string | null
@@ -219,6 +258,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {

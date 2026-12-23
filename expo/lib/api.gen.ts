@@ -35,6 +35,17 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface BlockUserInput {
+  userId: string;
+}
+export interface BlockUserOutput {
+  userId: string;
+}
+/** Hides another person's shifts, applications, messages and reviews from the caller. */
+export function blockUser(input: BlockUserInput): Promise<BlockUserOutput> {
+  return api.post<BlockUserOutput>(`/api/public/blocks`, input);
+}
+
 export interface ChooseRoleInput {
   role: "worker" | "business";
   businessName?: string;
@@ -183,6 +194,7 @@ export interface GetWorkspaceOutput {
     createdAt: string;
     applicationId: string | null;
   }[];
+  blockedIds: string[];
 }
 /** Everything the signed-in worker or business sees: profile, people, shifts, applications and reviews. */
 export function getWorkspace(): Promise<GetWorkspaceOutput> {
@@ -206,6 +218,20 @@ export function listMessages(input: ListMessagesInput): Promise<ListMessagesOutp
   return api.get<ListMessagesOutput>(`/api/public/applications/${encodeURIComponent(String(id))}/messages` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface ReportUserInput {
+  userId: string;
+  reason: string;
+  note?: string;
+  applicationId?: string;
+}
+export interface ReportUserOutput {
+  id: string;
+}
+/** Reports another person, optionally about one application's messages or review. */
+export function reportUser(input: ReportUserInput): Promise<ReportUserOutput> {
+  return api.post<ReportUserOutput>(`/api/public/reports`, input);
+}
+
 export interface SendMessageInput {
   id: string;
   body: string;
@@ -219,6 +245,17 @@ export interface SendMessageOutput {
 export function sendMessage(input: SendMessageInput): Promise<SendMessageOutput> {
   const { id, ...rest } = input;
   return api.post<SendMessageOutput>(`/api/public/applications/${encodeURIComponent(String(id))}/messages`, rest);
+}
+
+export interface UnblockUserInput {
+  id: string;
+}
+export interface UnblockUserOutput {
+  userId: string;
+}
+export function unblockUser(input: UnblockUserInput): Promise<UnblockUserOutput> {
+  const { id, ...rest } = input;
+  return api.delete<UnblockUserOutput>(`/api/public/blocks/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface UpdateApplicationStatusInput {

@@ -85,6 +85,8 @@ export const Workspace = z.object({
   jobs: z.array(Job),
   applications: z.array(Application),
   ratings: z.array(Rating),
+  // People the caller blocked; the phone hides everything of theirs.
+  blockedIds: z.array(z.uuid()),
 });
 
 const iso = (value: string) => new Date(value).toISOString();

@@ -15,13 +15,16 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as ApiPublicApplicationsRouteImport } from './routes/api/public/applications'
+import { Route as ApiPublicBlocksRouteImport } from './routes/api/public/blocks'
 import { Route as ApiPublicJobsRouteImport } from './routes/api/public/jobs'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
 import { Route as ApiPublicRatingsRouteImport } from './routes/api/public/ratings'
+import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWorkspaceRouteImport } from './routes/api/public/workspace'
 import { Route as ApiPublicApplicationsIdRouteImport } from './routes/api/public/applications.$id'
+import { Route as ApiPublicBlocksIdRouteImport } from './routes/api/public/blocks.$id'
 import { Route as ApiPublicApplicationsIdMessagesRouteImport } from './routes/api/public/applications.$id.messages'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +56,11 @@ const ApiPublicApplicationsRoute = ApiPublicApplicationsRouteImport.update({
   path: '/api/public/applications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBlocksRoute = ApiPublicBlocksRouteImport.update({
+  id: '/api/public/blocks',
+  path: '/api/public/blocks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsRoute = ApiPublicJobsRouteImport.update({
   id: '/api/public/jobs',
   path: '/api/public/jobs',
@@ -73,6 +81,11 @@ const ApiPublicRatingsRoute = ApiPublicRatingsRouteImport.update({
   path: '/api/public/ratings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicReportsRoute = ApiPublicReportsRouteImport.update({
+  id: '/api/public/reports',
+  path: '/api/public/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -88,6 +101,11 @@ const ApiPublicApplicationsIdRoute = ApiPublicApplicationsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicApplicationsRoute,
 } as any)
+const ApiPublicBlocksIdRoute = ApiPublicBlocksIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicBlocksRoute,
+} as any)
 const ApiPublicApplicationsIdMessagesRoute =
   ApiPublicApplicationsIdMessagesRouteImport.update({
     id: '/messages',
@@ -101,13 +119,16 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/app': typeof AuthenticatedAppRoute
   '/api/public/applications': typeof ApiPublicApplicationsRouteWithChildren
+  '/api/public/blocks': typeof ApiPublicBlocksRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/ratings': typeof ApiPublicRatingsRoute
+  '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/workspace': typeof ApiPublicWorkspaceRoute
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
+  '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRoutesByTo {
@@ -116,13 +137,16 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/app': typeof AuthenticatedAppRoute
   '/api/public/applications': typeof ApiPublicApplicationsRouteWithChildren
+  '/api/public/blocks': typeof ApiPublicBlocksRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/ratings': typeof ApiPublicRatingsRoute
+  '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/workspace': typeof ApiPublicWorkspaceRoute
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
+  '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRoutesById {
@@ -133,13 +157,16 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/api/public/applications': typeof ApiPublicApplicationsRouteWithChildren
+  '/api/public/blocks': typeof ApiPublicBlocksRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/ratings': typeof ApiPublicRatingsRoute
+  '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/workspace': typeof ApiPublicWorkspaceRoute
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
+  '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRouteTypes {
@@ -150,13 +177,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app'
     | '/api/public/applications'
+    | '/api/public/blocks'
     | '/api/public/jobs'
     | '/api/public/links'
     | '/api/public/profile'
     | '/api/public/ratings'
+    | '/api/public/reports'
     | '/api/public/version'
     | '/api/public/workspace'
     | '/api/public/applications/$id'
+    | '/api/public/blocks/$id'
     | '/api/public/applications/$id/messages'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,13 +195,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app'
     | '/api/public/applications'
+    | '/api/public/blocks'
     | '/api/public/jobs'
     | '/api/public/links'
     | '/api/public/profile'
     | '/api/public/ratings'
+    | '/api/public/reports'
     | '/api/public/version'
     | '/api/public/workspace'
     | '/api/public/applications/$id'
+    | '/api/public/blocks/$id'
     | '/api/public/applications/$id/messages'
   id:
     | '__root__'
@@ -181,13 +214,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/app'
     | '/api/public/applications'
+    | '/api/public/blocks'
     | '/api/public/jobs'
     | '/api/public/links'
     | '/api/public/profile'
     | '/api/public/ratings'
+    | '/api/public/reports'
     | '/api/public/version'
     | '/api/public/workspace'
     | '/api/public/applications/$id'
+    | '/api/public/blocks/$id'
     | '/api/public/applications/$id/messages'
   fileRoutesById: FileRoutesById
 }
@@ -197,10 +233,12 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicApplicationsRoute: typeof ApiPublicApplicationsRouteWithChildren
+  ApiPublicBlocksRoute: typeof ApiPublicBlocksRouteWithChildren
   ApiPublicJobsRoute: typeof ApiPublicJobsRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicProfileRoute: typeof ApiPublicProfileRoute
   ApiPublicRatingsRoute: typeof ApiPublicRatingsRoute
+  ApiPublicReportsRoute: typeof ApiPublicReportsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWorkspaceRoute: typeof ApiPublicWorkspaceRoute
 }
@@ -249,6 +287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApplicationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/blocks': {
+      id: '/api/public/blocks'
+      path: '/api/public/blocks'
+      fullPath: '/api/public/blocks'
+      preLoaderRoute: typeof ApiPublicBlocksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs': {
       id: '/api/public/jobs'
       path: '/api/public/jobs'
@@ -277,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRatingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/reports': {
+      id: '/api/public/reports'
+      path: '/api/public/reports'
+      fullPath: '/api/public/reports'
+      preLoaderRoute: typeof ApiPublicReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -297,6 +349,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/applications/$id'
       preLoaderRoute: typeof ApiPublicApplicationsIdRouteImport
       parentRoute: typeof ApiPublicApplicationsRoute
+    }
+    '/api/public/blocks/$id': {
+      id: '/api/public/blocks/$id'
+      path: '/$id'
+      fullPath: '/api/public/blocks/$id'
+      preLoaderRoute: typeof ApiPublicBlocksIdRouteImport
+      parentRoute: typeof ApiPublicBlocksRoute
     }
     '/api/public/applications/$id/messages': {
       id: '/api/public/applications/$id/messages'
@@ -346,16 +405,30 @@ const ApiPublicApplicationsRouteWithChildren =
     ApiPublicApplicationsRouteChildren,
   )
 
+interface ApiPublicBlocksRouteChildren {
+  ApiPublicBlocksIdRoute: typeof ApiPublicBlocksIdRoute
+}
+
+const ApiPublicBlocksRouteChildren: ApiPublicBlocksRouteChildren = {
+  ApiPublicBlocksIdRoute: ApiPublicBlocksIdRoute,
+}
+
+const ApiPublicBlocksRouteWithChildren = ApiPublicBlocksRoute._addFileChildren(
+  ApiPublicBlocksRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicApplicationsRoute: ApiPublicApplicationsRouteWithChildren,
+  ApiPublicBlocksRoute: ApiPublicBlocksRouteWithChildren,
   ApiPublicJobsRoute: ApiPublicJobsRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicProfileRoute: ApiPublicProfileRoute,
   ApiPublicRatingsRoute: ApiPublicRatingsRoute,
+  ApiPublicReportsRoute: ApiPublicReportsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWorkspaceRoute: ApiPublicWorkspaceRoute,
 }
