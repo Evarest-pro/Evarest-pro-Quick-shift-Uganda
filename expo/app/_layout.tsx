@@ -20,6 +20,8 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { LovableApiGate } from "../components/lovable-api-gate";
+import { BootOverlay } from "../components/qs";
+import { useWorkspace, WorkspaceProvider } from "../lib/workspace";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -55,6 +57,34 @@ export const unstable_settings = {
   },
 };
 
+// Which screens exist follows the account: sign-in while signed out, the role choice once, then the app.
+function Screens() {
+  const { status } = useWorkspace();
+  const ready = status === "ready";
+  const pushed = { headerShown: true, headerBackTitle: "Back" } as const;
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false, ...platformStackOptions }}>
+        <Stack.Protected guard={ready}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="shift/[id]" options={{ ...pushed, title: "Shift" }} />
+          <Stack.Screen name="post-shift" options={{ ...pushed, title: "Post a shift" }} />
+          <Stack.Screen name="chat/[id]" options={{ ...pushed, title: "Messages" }} />
+          <Stack.Screen name="review/[id]" options={{ ...pushed, title: "Review" }} />
+          <Stack.Screen name="report/[id]" options={{ ...pushed, title: "Report" }} />
+        </Stack.Protected>
+        <Stack.Protected guard={status === "needsRole"}>
+          <Stack.Screen name="choose-role" />
+        </Stack.Protected>
+        <Stack.Protected guard={!ready && status !== "needsRole"}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+      </Stack>
+      <BootOverlay />
+    </>
+  );
+}
+
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
@@ -88,12 +118,9 @@ export default function RootLayout() {
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <LovableApiGate>
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        ...platformStackOptions,
-                      }}
-                    />
+                    <WorkspaceProvider>
+                      <Screens />
+                    </WorkspaceProvider>
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
