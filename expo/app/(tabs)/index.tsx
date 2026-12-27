@@ -87,7 +87,7 @@ function WorkerHome({ data }: { data: Workspace }) {
                   <Text className="text-[15px] text-muted-foreground">{`${job.businessName ?? "A business"} · ${job.location}`}</Text>
                   {shiftSummary(job) ? <Text className="text-[15px] font-semibold text-foreground">{shiftSummary(job)}</Text> : null}
                 </View>
-                <FitRing score={score} size={best ? 72 : 52} />
+                <FitRing score={score} size={best ? 76 : 64} />
               </View>
               <Tags items={job.skills} />
               {app ? (

@@ -94,7 +94,7 @@ export function Stars({ ratings, target, id }: { ratings: readonly Rating[]; tar
   );
 }
 
-export function FitRing({ score, size = 52 }: { score: number; size?: number }) {
+export function FitRing({ score, size = 64 }: { score: number; size?: number }) {
   return <ProgressRing progress={score / 100} size={size} label={`${score}%`} accessibilityLabel={`${score} percent fit`} />;
 }
 
