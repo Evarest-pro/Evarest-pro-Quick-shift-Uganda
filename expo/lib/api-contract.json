@@ -451,6 +451,28 @@
       }
     },
     {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "summary": "Permanently deletes the caller's own account and everything attached to it.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getAppLinks",
       "method": "GET",
       "path": "/api/public/links",
@@ -464,10 +486,14 @@
         "properties": {
           "resetPasswordUrl": {
             "type": "string"
+          },
+          "privacyUrl": {
+            "type": "string"
           }
         },
         "required": [
-          "resetPasswordUrl"
+          "resetPasswordUrl",
+          "privacyUrl"
         ],
         "additionalProperties": false
       }
@@ -1332,17 +1358,19 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/quickshift.ts": "sha256:67c37fe65d0bf250c7ac533929eb0cb724206d345b285e0b7f346632a6438c38",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/account.ts": "sha256:37fbb2141dfc7fa5e8c76168bbf1127f9304d97a4cad93424b2d68ddd261f590",
     "src/routes/api/public/applications.$id.messages.ts": "sha256:16ec5583a72cc914f747a64144641dcf527193b5f54146a8ed0da4fb48d2a9e0",
     "src/routes/api/public/applications.$id.ts": "sha256:9db6a7b15a63efc2512d15bf781becc3caf01908287893a13fcbfd6a84f695e8",
     "src/routes/api/public/applications.ts": "sha256:76779721dcdc052d8ea75e8c1fdfe8e8375f8ccddea272c65c365b57a1d4a6d7",
     "src/routes/api/public/blocks.$id.ts": "sha256:077cc3db107dd7eda6e94b3717918cb6eddb08390a6e6b6a0f589d56888c40ab",
     "src/routes/api/public/blocks.ts": "sha256:259699423cb9cc68a29c198fdc02753633cef4a52dd50664a382609e500bb078",
     "src/routes/api/public/jobs.ts": "sha256:cec4b1a0a45e5ffab6741aa899334fb245dec64803af761456765fea56592072",
-    "src/routes/api/public/links.ts": "sha256:dff3427fa5bb68cfcaafacb67c983375802418747fa6d607a708d04b3904eb0d",
+    "src/routes/api/public/links.ts": "sha256:7d694f12a22d805380b793c8bdee19c0549691888aa0e80de673588f141811aa",
     "src/routes/api/public/profile.ts": "sha256:ded9d16f5b4956a59ac5d67641a5599f7ca46ef9bf150991b404a1ca383ade63",
     "src/routes/api/public/ratings.ts": "sha256:d17d5bfa532720f5b2a5a7656bb127b3c1f22f1a5b891326dea999e6aa88f1f7",
     "src/routes/api/public/reports.ts": "sha256:3913d173ebc941b65995731017b4cd9d723bc144dbf68d603fa049c17beaefb9",

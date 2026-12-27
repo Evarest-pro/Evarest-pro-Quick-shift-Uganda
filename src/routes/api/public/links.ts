@@ -10,10 +10,10 @@ export const Route = createFileRoute("/api/public/links")({
         name: "getAppLinks",
         summary: "Website pages the phone app sends people to. Holds no personal data.",
         public: true,
-        output: z.object({ resetPasswordUrl: z.string() }),
+        output: z.object({ resetPasswordUrl: z.string(), privacyUrl: z.string() }),
         handler: async ({ request }) => {
           const site = (process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin).replace(/\/+$/, "");
-          return { resetPasswordUrl: `${site}/reset-password` };
+          return { resetPasswordUrl: `${site}/reset-password`, privacyUrl: `${site}/privacy` };
         },
       }),
     ),

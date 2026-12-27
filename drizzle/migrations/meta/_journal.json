@@ -43,6 +43,13 @@
       "when": 1798000950971,
       "tag": "0005_reports_and_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798383745148,
+      "tag": "0006_delete_my_account",
+      "breakpoints": true
     }
   ]
 }

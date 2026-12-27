@@ -130,8 +130,17 @@ export function createRating(input: CreateRatingInput): Promise<CreateRatingOutp
   return api.post<CreateRatingOutput>(`/api/public/ratings`, input).then((data) => _knownEnums(data, {"props":{"target":{"enum":["worker","business"]}}}) as CreateRatingOutput);
 }
 
+export interface DeleteAccountOutput {
+  deleted: boolean;
+}
+/** Permanently deletes the caller's own account and everything attached to it. */
+export function deleteAccount(): Promise<DeleteAccountOutput> {
+  return api.delete<DeleteAccountOutput>(`/api/public/account`);
+}
+
 export interface GetAppLinksOutput {
   resetPasswordUrl: string;
+  privacyUrl: string;
 }
 /** Website pages the phone app sends people to. Holds no personal data. */
 export function getAppLinks(): Promise<GetAppLinksOutput> {
