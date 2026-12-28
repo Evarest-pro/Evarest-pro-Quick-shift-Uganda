@@ -1,5 +1,6 @@
+import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Linking, Platform, View } from "react-native";
 
 import { Avatar, Chip, Stars, useTabPadding, Verified } from "@/components/qs";
 import { Button } from "@/components/ui/Button";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useActions } from "@/lib/actions";
-import { updateProfile } from "@/lib/api.gen";
+import { getAppLinks, updateProfile } from "@/lib/api.gen";
 import { LOCATIONS, SKILLS } from "@/lib/quickshift";
 import { signOut } from "@/lib/supabase-auth";
 import { readable, space, useThemeColors } from "@/lib/theme-layout";
@@ -52,6 +53,15 @@ export default function ProfileScreen() {
       toast.show({ message: "Your profile didn't save. Try again." });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function openPrivacy() {
+    try {
+      const { privacyUrl } = await getAppLinks();
+      await Linking.openURL(privacyUrl);
+    } catch {
+      toast.show({ message: "The privacy page didn't open. Try again." });
     }
   }
 
@@ -130,6 +140,8 @@ export default function ProfileScreen() {
               </View>
             ))}
             <Button variant="ghost" className="mt-item" onPress={() => void signOut()}>Sign out</Button>
+            <Button variant="ghost" onPress={() => void openPrivacy()}>Privacy</Button>
+            <Button variant="ghost" onPress={() => router.push("/delete-account")}>Delete account</Button>
           </View>
         }
       />

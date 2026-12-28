@@ -72,6 +72,7 @@ function Screens() {
           <Stack.Screen name="chat/[id]" options={{ ...pushed, title: "Messages" }} />
           <Stack.Screen name="review/[id]" options={{ ...pushed, title: "Review" }} />
           <Stack.Screen name="report/[id]" options={{ ...pushed, title: "Report" }} />
+          <Stack.Screen name="delete-account" options={{ ...pushed, title: "Delete account" }} />
         </Stack.Protected>
         <Stack.Protected guard={status === "needsRole"}>
           <Stack.Screen name="choose-role" />
