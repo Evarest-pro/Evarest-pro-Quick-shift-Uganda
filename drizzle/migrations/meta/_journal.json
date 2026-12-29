@@ -50,6 +50,13 @@
       "when": 1798383745148,
       "tag": "0006_delete_my_account",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798520898631,
+      "tag": "0007_own_avatar_delete",
+      "breakpoints": true
     }
   ]
 }
