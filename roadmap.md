@@ -9,8 +9,11 @@
 ## Phone app (shares accounts and information with the website)
 - [x] Phone app created with QuickShift's name, colours and opening screen
 - [x] Shared operations for the phone: workspace, role, profile, post shift, apply/invite, shortlist/complete, messages, reviews
-- [ ] Phone sign-in (email + Google) — waits on the phone's account connection, which is generated at the start of the next message
-- [ ] Phone screens: shifts with fit %, applications, messages, profile; business: applicants, matches, post a shift
-- [ ] Phone: profile photo upload and phone verification
-- [ ] Custom app icon; account deletion and privacy screen (needed for the app stores)
-- [ ] Real SMS verification (needs Twilio connected) and payments
+- [x] Phone sign-in (email + Google) — screens built; typing an email/password and Google sign-in not yet tried
+- [x] Phone screens: shifts with fit %, applications, messages, profile; business: applicants, matches, post a shift
+- [x] Account deletion and privacy link on the phone
+- [x] Phone: profile photo upload (checked in Quick view; needs a rebuilt app on a real phone)
+- [ ] Phone verification on the phone — waits on the user's choice between real SMS codes and the simulated check
+- [ ] Custom app icon
+- [ ] Payments; Sign in with Apple (needs the user's Apple developer details)
+- [ ] Try shortlisting, completing and reviewing on the phone — needs a second account to accept an invitation

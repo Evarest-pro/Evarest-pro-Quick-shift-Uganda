@@ -27,6 +27,7 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 import { Route as ApiPublicWorkspaceRouteImport } from './routes/api/public/workspace'
 import { Route as ApiPublicApplicationsIdRouteImport } from './routes/api/public/applications.$id'
 import { Route as ApiPublicBlocksIdRouteImport } from './routes/api/public/blocks.$id'
+import { Route as ApiPublicProfileAvatarRouteImport } from './routes/api/public/profile.avatar'
 import { Route as ApiPublicApplicationsIdMessagesRouteImport } from './routes/api/public/applications.$id.messages'
 
 const IndexRoute = IndexRouteImport.update({
@@ -118,6 +119,11 @@ const ApiPublicBlocksIdRoute = ApiPublicBlocksIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicBlocksRoute,
 } as any)
+const ApiPublicProfileAvatarRoute = ApiPublicProfileAvatarRouteImport.update({
+  id: '/avatar',
+  path: '/avatar',
+  getParentRoute: () => ApiPublicProfileRoute,
+} as any)
 const ApiPublicApplicationsIdMessagesRoute =
   ApiPublicApplicationsIdMessagesRouteImport.update({
     id: '/messages',
@@ -136,13 +142,14 @@ export interface FileRoutesByFullPath {
   '/api/public/blocks': typeof ApiPublicBlocksRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
-  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/profile': typeof ApiPublicProfileRouteWithChildren
   '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/workspace': typeof ApiPublicWorkspaceRoute
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
   '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
+  '/api/public/profile/avatar': typeof ApiPublicProfileAvatarRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRoutesByTo {
@@ -156,13 +163,14 @@ export interface FileRoutesByTo {
   '/api/public/blocks': typeof ApiPublicBlocksRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
-  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/profile': typeof ApiPublicProfileRouteWithChildren
   '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/workspace': typeof ApiPublicWorkspaceRoute
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
   '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
+  '/api/public/profile/avatar': typeof ApiPublicProfileAvatarRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRoutesById {
@@ -178,13 +186,14 @@ export interface FileRoutesById {
   '/api/public/blocks': typeof ApiPublicBlocksRouteWithChildren
   '/api/public/jobs': typeof ApiPublicJobsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
-  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/profile': typeof ApiPublicProfileRouteWithChildren
   '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/workspace': typeof ApiPublicWorkspaceRoute
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
   '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
+  '/api/public/profile/avatar': typeof ApiPublicProfileAvatarRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRouteTypes {
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/api/public/workspace'
     | '/api/public/applications/$id'
     | '/api/public/blocks/$id'
+    | '/api/public/profile/avatar'
     | '/api/public/applications/$id/messages'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/api/public/workspace'
     | '/api/public/applications/$id'
     | '/api/public/blocks/$id'
+    | '/api/public/profile/avatar'
     | '/api/public/applications/$id/messages'
   id:
     | '__root__'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/api/public/workspace'
     | '/api/public/applications/$id'
     | '/api/public/blocks/$id'
+    | '/api/public/profile/avatar'
     | '/api/public/applications/$id/messages'
   fileRoutesById: FileRoutesById
 }
@@ -262,7 +274,7 @@ export interface RootRouteChildren {
   ApiPublicBlocksRoute: typeof ApiPublicBlocksRouteWithChildren
   ApiPublicJobsRoute: typeof ApiPublicJobsRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
-  ApiPublicProfileRoute: typeof ApiPublicProfileRoute
+  ApiPublicProfileRoute: typeof ApiPublicProfileRouteWithChildren
   ApiPublicRatingsRoute: typeof ApiPublicRatingsRoute
   ApiPublicReportsRoute: typeof ApiPublicReportsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -397,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBlocksIdRouteImport
       parentRoute: typeof ApiPublicBlocksRoute
     }
+    '/api/public/profile/avatar': {
+      id: '/api/public/profile/avatar'
+      path: '/avatar'
+      fullPath: '/api/public/profile/avatar'
+      preLoaderRoute: typeof ApiPublicProfileAvatarRouteImport
+      parentRoute: typeof ApiPublicProfileRoute
+    }
     '/api/public/applications/$id/messages': {
       id: '/api/public/applications/$id/messages'
       path: '/messages'
@@ -457,6 +476,17 @@ const ApiPublicBlocksRouteWithChildren = ApiPublicBlocksRoute._addFileChildren(
   ApiPublicBlocksRouteChildren,
 )
 
+interface ApiPublicProfileRouteChildren {
+  ApiPublicProfileAvatarRoute: typeof ApiPublicProfileAvatarRoute
+}
+
+const ApiPublicProfileRouteChildren: ApiPublicProfileRouteChildren = {
+  ApiPublicProfileAvatarRoute: ApiPublicProfileAvatarRoute,
+}
+
+const ApiPublicProfileRouteWithChildren =
+  ApiPublicProfileRoute._addFileChildren(ApiPublicProfileRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -468,7 +498,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBlocksRoute: ApiPublicBlocksRouteWithChildren,
   ApiPublicJobsRoute: ApiPublicJobsRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
-  ApiPublicProfileRoute: ApiPublicProfileRoute,
+  ApiPublicProfileRoute: ApiPublicProfileRouteWithChildren,
   ApiPublicRatingsRoute: ApiPublicRatingsRoute,
   ApiPublicReportsRoute: ApiPublicReportsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

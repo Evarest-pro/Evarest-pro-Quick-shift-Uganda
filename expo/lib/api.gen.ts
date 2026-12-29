@@ -311,3 +311,23 @@ export interface UpdateProfileOutput {
 export function updateProfile(input: UpdateProfileInput = {}): Promise<UpdateProfileOutput> {
   return api.patch<UpdateProfileOutput>(`/api/public/profile`, input).then((data) => _knownEnums(data, {"props":{"role":{"anyOf":{"string":{"enum":["worker","business"]}}}}}) as UpdateProfileOutput);
 }
+
+export interface UploadAvatarInput {
+  base64: string;
+  contentType: "image/jpeg" | "image/png" | "image/webp";
+}
+export interface UploadAvatarOutput {
+  id: string;
+  fullName: string;
+  businessName: string | null;
+  location: string | null;
+  about: string;
+  skills: string[];
+  verified: boolean;
+  avatarUrl: string | null;
+  role: ("worker" | "business" | "__unknown__") | null;
+}
+/** Replaces the caller's profile photo. The phone sends a small, already resized image. */
+export function uploadAvatar(input: UploadAvatarInput): Promise<UploadAvatarOutput> {
+  return api.post<UploadAvatarOutput>(`/api/public/profile/avatar`, input).then((data) => _knownEnums(data, {"props":{"role":{"anyOf":{"string":{"enum":["worker","business"]}}}}}) as UploadAvatarOutput);
+}

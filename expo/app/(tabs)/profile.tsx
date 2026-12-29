@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, KeyboardAvoidingView, Linking, Platform, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, View } from "react-native";
 
 import { Avatar, Chip, Stars, useTabPadding, Verified } from "@/components/qs";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useActions } from "@/lib/actions";
-import { getAppLinks, updateProfile } from "@/lib/api.gen";
+import { getAppLinks, updateProfile, uploadAvatar } from "@/lib/api.gen";
+import { photoPickerAvailable, pickProfilePhoto } from "@/lib/photo";
 import { LOCATIONS, SKILLS } from "@/lib/quickshift";
 import { signOut } from "@/lib/supabase-auth";
 import { readable, space, useThemeColors } from "@/lib/theme-layout";
@@ -33,6 +34,7 @@ export default function ProfileScreen() {
   const [about, setAbout] = useState(me?.about ?? "");
   const [skills, setSkills] = useState<string[]>(me?.skills ?? []);
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   if (!data || !me) return null;
   const reviews = data.ratings.filter((r) => r.targetId === me.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const name = displayName(me, business);
@@ -56,6 +58,21 @@ export default function ProfileScreen() {
     }
   }
 
+  async function changePhoto() {
+    setPhotoBusy(true);
+    try {
+      const photo = await pickProfilePhoto();
+      if (!photo) return;
+      const saved = await uploadAvatar(photo);
+      patch((w) => ({ ...w, me: saved }));
+      toast.show({ message: "Photo updated", symbol: "checkmark" });
+    } catch {
+      toast.show({ message: "Your photo didn't save. Try again." });
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   async function openPrivacy() {
     try {
       const { privacyUrl } = await getAppLinks();
@@ -76,7 +93,19 @@ export default function ProfileScreen() {
         ListHeaderComponent={
           <View style={readable} className="gap-stack">
             <View className="mb-stack flex-row items-center gap-inset">
-              <Avatar uri={me.avatarUrl} name={name} size={72} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={me.avatarUrl ? "Change photo" : "Add photo"}
+                accessibilityState={{ disabled: !photoPickerAvailable || photoBusy }}
+                disabled={!photoPickerAvailable || photoBusy}
+                onPress={() => void changePhoto()}
+                className={photoBusy ? "items-center gap-inline opacity-60" : "items-center gap-inline active:opacity-70"}
+              >
+                <Avatar uri={me.avatarUrl} name={name} size={72} />
+                <Text className={photoPickerAvailable ? "text-[13px] font-semibold text-primary" : "text-[13px] text-muted-foreground"}>
+                  {!photoPickerAvailable ? "Update the app to add a photo" : photoBusy ? "Saving…" : me.avatarUrl ? "Change photo" : "Add photo"}
+                </Text>
+              </Pressable>
               <View className="flex-1 gap-inline">
                 <Text accessibilityRole="header" className="text-[28px] font-bold leading-[34px] text-foreground">{name}</Text>
                 <Text variant="caption">{business ? "Business account" : "Worker account"}</Text>
