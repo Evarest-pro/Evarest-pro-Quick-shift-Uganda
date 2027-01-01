@@ -331,3 +331,20 @@ export interface UploadAvatarOutput {
 export function uploadAvatar(input: UploadAvatarInput): Promise<UploadAvatarOutput> {
   return api.post<UploadAvatarOutput>(`/api/public/profile/avatar`, input).then((data) => _knownEnums(data, {"props":{"role":{"anyOf":{"string":{"enum":["worker","business"]}}}}}) as UploadAvatarOutput);
 }
+
+export interface VerifyPhoneInput {}
+export interface VerifyPhoneOutput {
+  id: string;
+  fullName: string;
+  businessName: string | null;
+  location: string | null;
+  about: string;
+  skills: string[];
+  verified: boolean;
+  avatarUrl: string | null;
+  role: ("worker" | "business" | "__unknown__") | null;
+}
+/** Marks the calling worker as verified. The check is simulated: no code is sent. */
+export function verifyPhone(input: VerifyPhoneInput = {}): Promise<VerifyPhoneOutput> {
+  return api.post<VerifyPhoneOutput>(`/api/public/profile/verify`, input).then((data) => _knownEnums(data, {"props":{"role":{"anyOf":{"string":{"enum":["worker","business"]}}}}}) as VerifyPhoneOutput);
+}

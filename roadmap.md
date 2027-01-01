@@ -13,7 +13,7 @@
 - [x] Phone screens: shifts with fit %, applications, messages, profile; business: applicants, matches, post a shift
 - [x] Account deletion and privacy link on the phone
 - [x] Phone: profile photo upload (checked in Quick view; needs a rebuilt app on a real phone)
-- [ ] Phone verification on the phone — waits on the user's choice between real SMS codes and the simulated check
+- [x] Phone verification on the phone (simulated, as the user chose; no text message is sent)
 - [ ] Custom app icon
 - [ ] Payments; Sign in with Apple (needs the user's Apple developer details)
 - [ ] Try shortlisting, completing and reviewing on the phone — needs a second account to accept an invitation

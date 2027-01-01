@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useActions } from "@/lib/actions";
-import { getAppLinks, updateProfile, uploadAvatar } from "@/lib/api.gen";
+import { getAppLinks, updateProfile, uploadAvatar, verifyPhone } from "@/lib/api.gen";
 import { photoPickerAvailable, pickProfilePhoto } from "@/lib/photo";
 import { LOCATIONS, SKILLS } from "@/lib/quickshift";
 import { signOut } from "@/lib/supabase-auth";
@@ -35,6 +35,7 @@ export default function ProfileScreen() {
   const [skills, setSkills] = useState<string[]>(me?.skills ?? []);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   if (!data || !me) return null;
   const reviews = data.ratings.filter((r) => r.targetId === me.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const name = displayName(me, business);
@@ -70,6 +71,21 @@ export default function ProfileScreen() {
       toast.show({ message: "Your photo didn't save. Try again." });
     } finally {
       setPhotoBusy(false);
+    }
+  }
+
+  async function verify() {
+    setVerifying(true);
+    try {
+      // The check is simulated for now: a short wait stands in for the text message code.
+      await new Promise<void>((resolve) => setTimeout(() => resolve(), 1500));
+      const saved = await verifyPhone({});
+      patch((w) => ({ ...w, me: saved }));
+      toast.show({ message: "Phone verification complete", symbol: "checkmark" });
+    } catch {
+      toast.show({ message: "Verification didn't finish. Try again." });
+    } finally {
+      setVerifying(false);
     }
   }
 
@@ -149,6 +165,15 @@ export default function ProfileScreen() {
               style={{ textAlignVertical: "top" }}
             />
             <Button disabled={busy} onPress={() => void save()} className={busy ? "mt-item opacity-60" : "mt-item"}>Save profile</Button>
+            {business || me.verified ? null : (
+              <Card className="mt-group gap-stack p-inset">
+                <Text className="text-[17px] font-semibold text-foreground">Verify your phone number</Text>
+                <Text className="text-[15px] leading-[20px] text-muted-foreground">Businesses see a Verified badge next to your name. No text message is sent.</Text>
+                <Button variant="tinted" disabled={verifying} onPress={() => void verify()} className={verifying ? "opacity-60" : undefined}>
+                  {verifying ? "Sending code…" : "Verify phone number"}
+                </Button>
+              </Card>
+            )}
             <Text variant="subtitle" className="mt-group">Reviews</Text>
             {reviews.length === 0 ? <Text className="text-muted-foreground">Reviews appear here after your first completed shift.</Text> : null}
           </View>

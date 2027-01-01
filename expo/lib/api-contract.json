@@ -1467,6 +1467,101 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "verifyPhone",
+      "method": "POST",
+      "path": "/api/public/profile/verify",
+      "file": "src/routes/api/public/profile.verify.ts",
+      "summary": "Marks the calling worker as verified. The check is simulated: no code is sent.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "businessName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "about": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "avatarUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "worker",
+                  "business"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "businessName",
+          "location",
+          "about",
+          "skills",
+          "verified",
+          "avatarUrl",
+          "role"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -1486,6 +1581,7 @@
     "src/routes/api/public/links.ts": "sha256:7d694f12a22d805380b793c8bdee19c0549691888aa0e80de673588f141811aa",
     "src/routes/api/public/profile.avatar.ts": "sha256:defdd9c8e009a03fc4f581a37c7fd505970ab022fa5cbaff022e2bae49e09475",
     "src/routes/api/public/profile.ts": "sha256:ded9d16f5b4956a59ac5d67641a5599f7ca46ef9bf150991b404a1ca383ade63",
+    "src/routes/api/public/profile.verify.ts": "sha256:7193eeacff21f02feb225edb29d79bcfbb75370af0e2a0dda7b4ec5590b20191",
     "src/routes/api/public/ratings.ts": "sha256:d17d5bfa532720f5b2a5a7656bb127b3c1f22f1a5b891326dea999e6aa88f1f7",
     "src/routes/api/public/reports.ts": "sha256:3913d173ebc941b65995731017b4cd9d723bc144dbf68d603fa049c17beaefb9",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",

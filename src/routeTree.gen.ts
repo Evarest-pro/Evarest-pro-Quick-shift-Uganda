@@ -28,6 +28,7 @@ import { Route as ApiPublicWorkspaceRouteImport } from './routes/api/public/work
 import { Route as ApiPublicApplicationsIdRouteImport } from './routes/api/public/applications.$id'
 import { Route as ApiPublicBlocksIdRouteImport } from './routes/api/public/blocks.$id'
 import { Route as ApiPublicProfileAvatarRouteImport } from './routes/api/public/profile.avatar'
+import { Route as ApiPublicProfileVerifyRouteImport } from './routes/api/public/profile.verify'
 import { Route as ApiPublicApplicationsIdMessagesRouteImport } from './routes/api/public/applications.$id.messages'
 
 const IndexRoute = IndexRouteImport.update({
@@ -124,6 +125,11 @@ const ApiPublicProfileAvatarRoute = ApiPublicProfileAvatarRouteImport.update({
   path: '/avatar',
   getParentRoute: () => ApiPublicProfileRoute,
 } as any)
+const ApiPublicProfileVerifyRoute = ApiPublicProfileVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => ApiPublicProfileRoute,
+} as any)
 const ApiPublicApplicationsIdMessagesRoute =
   ApiPublicApplicationsIdMessagesRouteImport.update({
     id: '/messages',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
   '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
   '/api/public/profile/avatar': typeof ApiPublicProfileAvatarRoute
+  '/api/public/profile/verify': typeof ApiPublicProfileVerifyRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRoutesByTo {
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
   '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
   '/api/public/profile/avatar': typeof ApiPublicProfileAvatarRoute
+  '/api/public/profile/verify': typeof ApiPublicProfileVerifyRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRoutesById {
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/api/public/applications/$id': typeof ApiPublicApplicationsIdRouteWithChildren
   '/api/public/blocks/$id': typeof ApiPublicBlocksIdRoute
   '/api/public/profile/avatar': typeof ApiPublicProfileAvatarRoute
+  '/api/public/profile/verify': typeof ApiPublicProfileVerifyRoute
   '/api/public/applications/$id/messages': typeof ApiPublicApplicationsIdMessagesRoute
 }
 export interface FileRouteTypes {
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/api/public/applications/$id'
     | '/api/public/blocks/$id'
     | '/api/public/profile/avatar'
+    | '/api/public/profile/verify'
     | '/api/public/applications/$id/messages'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/api/public/applications/$id'
     | '/api/public/blocks/$id'
     | '/api/public/profile/avatar'
+    | '/api/public/profile/verify'
     | '/api/public/applications/$id/messages'
   id:
     | '__root__'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/api/public/applications/$id'
     | '/api/public/blocks/$id'
     | '/api/public/profile/avatar'
+    | '/api/public/profile/verify'
     | '/api/public/applications/$id/messages'
   fileRoutesById: FileRoutesById
 }
@@ -416,6 +428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProfileAvatarRouteImport
       parentRoute: typeof ApiPublicProfileRoute
     }
+    '/api/public/profile/verify': {
+      id: '/api/public/profile/verify'
+      path: '/verify'
+      fullPath: '/api/public/profile/verify'
+      preLoaderRoute: typeof ApiPublicProfileVerifyRouteImport
+      parentRoute: typeof ApiPublicProfileRoute
+    }
     '/api/public/applications/$id/messages': {
       id: '/api/public/applications/$id/messages'
       path: '/messages'
@@ -478,10 +497,12 @@ const ApiPublicBlocksRouteWithChildren = ApiPublicBlocksRoute._addFileChildren(
 
 interface ApiPublicProfileRouteChildren {
   ApiPublicProfileAvatarRoute: typeof ApiPublicProfileAvatarRoute
+  ApiPublicProfileVerifyRoute: typeof ApiPublicProfileVerifyRoute
 }
 
 const ApiPublicProfileRouteChildren: ApiPublicProfileRouteChildren = {
   ApiPublicProfileAvatarRoute: ApiPublicProfileAvatarRoute,
+  ApiPublicProfileVerifyRoute: ApiPublicProfileVerifyRoute,
 }
 
 const ApiPublicProfileRouteWithChildren =
